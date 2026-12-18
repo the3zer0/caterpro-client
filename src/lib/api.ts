@@ -27,6 +27,10 @@ export class ApiError extends Error {
 }
 
 async function getBearerToken(): Promise<string | null> {
+  if (!process.env.NEXT_PUBLIC_APP_URL?.trim()) {
+    return null;
+  }
+
   const { data, error } = await authClient.$fetch<{ token: string }>("/token", {
     method: "GET",
   });

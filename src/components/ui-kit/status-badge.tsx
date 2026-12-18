@@ -8,6 +8,10 @@ import {
   CreditCard,
   RotateCcw,
   UtensilsCrossed,
+  Archive,
+  Eye,
+  EyeOff,
+  PackageCheck,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -29,7 +33,14 @@ export type PaymentStatus =
   | "Failed"
   | "Refunded";
 
-export type Status = BookingStatus | PaymentStatus;
+export type PackageStatus =
+  | "Published"
+  | "Hidden"
+  | "Archived"
+  | "Available"
+  | "Unavailable";
+
+export type Status = BookingStatus | PaymentStatus | PackageStatus;
 
 const statusStyles: Record<
   Status,
@@ -78,6 +89,26 @@ const statusStyles: Record<
   Rejected: {
     icon: CircleX,
     className: "border-destructive/25 bg-destructive/10 text-destructive",
+  },
+  Published: {
+    icon: Eye,
+    className: "border-success/25 bg-success/10 text-success",
+  },
+  Hidden: {
+    icon: EyeOff,
+    className: "border-border-strong/30 bg-muted text-muted-foreground",
+  },
+  Archived: {
+    icon: Archive,
+    className: "border-border-strong/30 bg-muted text-muted-foreground",
+  },
+  Available: {
+    icon: PackageCheck,
+    className: "border-success/25 bg-success/10 text-success",
+  },
+  Unavailable: {
+    icon: CircleSlash,
+    className: "border-warning/30 bg-warning-surface text-warning",
   },
 };
 
