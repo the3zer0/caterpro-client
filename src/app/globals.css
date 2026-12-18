@@ -1,0 +1,136 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --color-background: #FFF8F0;
+  --color-card: #FFFFFF;
+  --color-foreground: #2B1710;
+  --color-muted-foreground: #6B5B53;
+  --color-primary: #B91C1C;
+  --color-on-primary: #FFFFFF;
+  --color-accent: #8F6A0E;
+  --color-accent-soft: #E9C46A;
+  --color-surface-dark: #2B1710;
+  --color-on-dark: #FFF8F0;
+  --color-on-dark-muted: #C9B8AC;
+  --color-border: #EADBCB;
+  --color-border-strong: #8C7466;
+  --color-success: #2F6B3F;
+  --color-warning: #7A5C00;
+  --color-warning-surface: #FFF3CD;
+  --color-info: #1D4ED8;
+  --color-destructive: #B91C1C;
+  --color-ring: #B91C1C;
+  --font-display: var(--font-playfair);
+  --font-sans: var(--font-karla);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --radius-card: 14px;
+  --radius-control: 10px;
+  --radius-pill: 999px;
+}
+
+@theme inline {
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-input: var(--input);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --font-heading: var(--font-display);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  color-scheme: light;
+  --background: var(--color-background);
+  --foreground: var(--color-foreground);
+  --card: var(--color-card);
+  --card-foreground: var(--color-foreground);
+  --popover: var(--color-card);
+  --popover-foreground: var(--color-foreground);
+  --primary: var(--color-primary);
+  --primary-foreground: var(--color-on-primary);
+  --secondary: var(--color-surface-dark);
+  --secondary-foreground: var(--color-on-dark);
+  --muted: color-mix(in srgb, var(--color-background), var(--color-foreground) 5%);
+  --muted-foreground: var(--color-muted-foreground);
+  --accent: var(--color-accent);
+  --accent-foreground: var(--color-on-primary);
+  --destructive: var(--color-destructive);
+  --destructive-foreground: var(--color-on-primary);
+  --border: var(--color-border);
+  --input: var(--color-border-strong);
+  --ring: var(--color-ring);
+  --chart-1: var(--color-primary);
+  --chart-2: var(--color-accent);
+  --chart-3: var(--color-info);
+  --chart-4: var(--color-success);
+  --chart-5: var(--color-warning);
+  --sidebar: var(--color-surface-dark);
+  --sidebar-foreground: var(--color-on-dark);
+  --sidebar-primary: var(--color-accent-soft);
+  --sidebar-primary-foreground: var(--color-foreground);
+  --sidebar-accent: color-mix(in srgb, var(--color-surface-dark), white 12%);
+  --sidebar-accent-foreground: var(--color-on-dark);
+  --sidebar-border: color-mix(in srgb, var(--color-surface-dark), white 24%);
+  --sidebar-ring: var(--color-accent-soft);
+  --radius: var(--radius-control);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    @apply font-sans;
+    scroll-padding-top: 6rem;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    min-height: 100%;
+    line-height: 1.5;
+  }
+}
+
+:where(a, button, input, textarea, select, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  @apply absolute left-4 top-4 z-[100] -translate-y-20 rounded-control bg-primary px-4 py-3 font-medium text-primary-foreground transition-transform focus:translate-y-0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
