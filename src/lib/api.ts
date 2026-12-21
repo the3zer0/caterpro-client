@@ -106,6 +106,7 @@ export async function apiFetch<T>(
   try {
     response = await fetch(new URL(path.replace(/^\/+/, ""), `${apiUrl}/`), {
       ...init,
+      credentials: "include",
       headers,
     });
   } catch (error) {
