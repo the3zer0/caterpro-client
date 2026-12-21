@@ -15,7 +15,7 @@ import {
   useForm,
   useWatch,
 } from "react-hook-form";
-import { toast } from "sonner";
+import { toast } from "@/components/ui-kit/motion-toast";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -38,6 +38,7 @@ type Props = Readonly<{
   categories: CateringCategory[];
   packageToEdit?: CateringPackage | null;
   onSaved: (packageItem: CateringPackage) => void;
+  endpointBase?: string;
 }>;
 
 function getDefaults(
@@ -140,6 +141,7 @@ export function PackageFormDialog({
   categories,
   packageToEdit,
   onSaved,
+  endpointBase = "/api/manager/packages",
 }: Props) {
   const [uploadMessage, setUploadMessage] = useState("");
   const [uploading, setUploading] = useState(false);
@@ -222,8 +224,8 @@ export function PackageFormDialog({
 
   async function onSubmit(values: PackageFormValues) {
     const endpoint = packageToEdit
-      ? `/api/manager/packages/${packageToEdit.id}`
-      : "/api/manager/packages";
+      ? `${endpointBase}/${encodeURIComponent(packageToEdit.id)}`
+      : endpointBase;
 
     try {
       const response = await apiFetch<ApiEnvelope<CateringPackage>>(endpoint, {

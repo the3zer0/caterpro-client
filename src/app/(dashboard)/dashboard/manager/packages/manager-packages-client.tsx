@@ -12,7 +12,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui-kit/motion-toast";
 import { ConfirmDialog } from "@/components/ui-kit/confirm-dialog";
 import { EmptyState } from "@/components/ui-kit/empty-state";
 import { ErrorState } from "@/components/ui-kit/error-state";
@@ -40,6 +40,8 @@ import type {
   CateringCategory,
   CateringPackage,
 } from "@/lib/package-types";
+import { managerPackagePageSchema } from "@/lib/package-types";
+import { parseApiEnvelope } from "@/lib/public-api";
 import { PackageFormDialog } from "./package-form-dialog";
 
 type PackageStatusFilter = "all" | "published" | "hidden";
@@ -67,12 +69,17 @@ function PackageStatus({ packageItem }: { packageItem: CateringPackage }) {
   );
 }
 
-export function ManagerPackagesClient() {
+export function ManagerPackagesClient({
+  initialSearch = "",
+}: Readonly<{ initialSearch?: string }>) {
   const [packages, setPackages] = useState<CateringPackage[]>([]);
   const [categories, setCategories] = useState<CateringCategory[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialSearch);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
   const [statusFilter, setStatusFilter] =
     useState<PackageStatusFilter>("all");
   const [formOpen, setFormOpen] = useState(false);
@@ -85,24 +92,32 @@ export function ManagerPackagesClient() {
   const [menuPackage, setMenuPackage] = useState<CateringPackage | null>(null);
 
   const fetchData = useCallback(async () => {
+    const searchParams = new URLSearchParams({
+      page: String(page),
+      limit: "20",
+    });
+    if (search.trim()) searchParams.set("q", search.trim());
+    if (statusFilter !== "all") searchParams.set("status", statusFilter);
     const [packageResponse, categoryResponse] = await Promise.all([
-        apiFetch<ApiEnvelope<CateringPackage[]>>("/api/manager/packages"),
+        apiFetch<unknown>(`/api/manager/packages?${searchParams}`),
         apiFetch<ApiEnvelope<CateringCategory[]>>("/api/categories"),
       ]);
 
     return {
-      packages: packageResponse.data,
+      packagePage: parseApiEnvelope(packageResponse, managerPackagePageSchema),
       categories: categoryResponse.data,
     };
-  }, []);
+  }, [page, search, statusFilter]);
 
   useEffect(() => {
     let active = true;
 
     fetchData()
-      .then(({ packages: loadedPackages, categories: loadedCategories }) => {
+      .then(({ packagePage, categories: loadedCategories }) => {
         if (active) {
-          setPackages(loadedPackages);
+          setPackages(packagePage.items);
+          setTotal(packagePage.total);
+          setTotalPages(packagePage.totalPages);
           setCategories(loadedCategories);
         }
       })
@@ -127,9 +142,11 @@ export function ManagerPackagesClient() {
     setLoadError("");
 
     try {
-      const { packages: loadedPackages, categories: loadedCategories } =
+      const { packagePage, categories: loadedCategories } =
         await fetchData();
-      setPackages(loadedPackages);
+      setPackages(packagePage.items);
+      setTotal(packagePage.total);
+      setTotalPages(packagePage.totalPages);
       setCategories(loadedCategories);
     } catch (error) {
       setLoadError(getErrorMessage(error));
@@ -142,24 +159,6 @@ export function ManagerPackagesClient() {
     () => new Map(categories.map((category) => [category.id, category.name])),
     [categories],
   );
-
-  const filteredPackages = useMemo(() => {
-    const query = search.trim().toLocaleLowerCase();
-
-    return packages.filter((packageItem) => {
-      const matchesStatus =
-        statusFilter === "all" || packageItem.status === statusFilter;
-      const matchesSearch =
-        !query ||
-        packageItem.name.toLocaleLowerCase().includes(query) ||
-        packageItem.description.toLocaleLowerCase().includes(query) ||
-        (categoriesById.get(packageItem.categoryId) ?? "")
-          .toLocaleLowerCase()
-          .includes(query);
-
-      return matchesStatus && matchesSearch;
-    });
-  }, [categoriesById, packages, search, statusFilter]);
 
   function openCreateForm() {
     setPackageToEdit(null);
@@ -186,6 +185,7 @@ export function ManagerPackagesClient() {
           )
         : [packageItem, ...current],
     );
+    void loadData();
   }
 
   async function toggleVisibility(packageItem: CateringPackage) {
@@ -239,7 +239,9 @@ export function ManagerPackagesClient() {
       setPackages((current) =>
         current.filter((item) => item.id !== packageToDelete.id),
       );
+      setTotal((value) => Math.max(0, value - 1));
       setPackageToDelete(null);
+      void loadData();
       toast.success(
         response.data.softDeleted
           ? "Package archived to preserve booking history."
@@ -316,7 +318,11 @@ export function ManagerPackagesClient() {
             <input
               className="h-11 w-full rounded-control border border-input bg-card pr-3 pl-10 text-base outline-none focus-visible:border-ring md:text-sm"
               id="package-search"
-              onChange={(event) => setSearch(event.currentTarget.value)}
+              onChange={(event) => {
+                setLoading(true);
+                setSearch(event.currentTarget.value);
+                setPage(1);
+              }}
               placeholder="Search by name, description, or category"
               type="search"
               value={search}
@@ -330,9 +336,11 @@ export function ManagerPackagesClient() {
           <select
             className="h-11 w-full rounded-control border border-input bg-card px-3 text-sm outline-none focus-visible:border-ring"
             id="package-status-filter"
-            onChange={(event) =>
-              setStatusFilter(event.currentTarget.value as PackageStatusFilter)
-            }
+            onChange={(event) => {
+              setLoading(true);
+              setStatusFilter(event.currentTarget.value as PackageStatusFilter);
+              setPage(1);
+            }}
             value={statusFilter}
           >
             <option value="all">All packages</option>
@@ -345,33 +353,29 @@ export function ManagerPackagesClient() {
       {packages.length === 0 ? (
         <EmptyState
           action={
-            categories.length
-              ? { label: "Create your first package", onClick: openCreateForm }
-              : { label: "Retry", onClick: () => void loadData() }
+            total > 0
+              ? { label: "Clear filters", onClick: () => {
+                  setSearch("");
+                  setStatusFilter("all");
+                  setPage(1);
+                } }
+              : categories.length
+                ? { label: "Create your first package", onClick: openCreateForm }
+                : { label: "Retry", onClick: () => void loadData() }
           }
           description={
-            categories.length
-              ? "Packages you create will be managed here. Your catalog is empty right now."
-              : "Ask an administrator to add a category before creating a package."
+            total > 0
+              ? "Try a different search or publication status."
+              : categories.length
+                ? "Packages you create will be managed here. Your catalog is empty right now."
+                : "Ask an administrator to add a category before creating a package."
           }
           icon={PackagePlus}
-          title={categories.length ? "No packages yet" : "Categories unavailable"}
-        />
-      ) : filteredPackages.length === 0 ? (
-        <EmptyState
-          action={{
-            label: "Clear filters",
-            onClick: () => {
-              setSearch("");
-              setStatusFilter("all");
-            },
-          }}
-          description="Try a different search or publication status."
-          icon={Search}
-          title="No matching packages"
+          title={total > 0 ? "No matching packages" : categories.length ? "No packages yet" : "Categories unavailable"}
         />
       ) : (
         <>
+          <p className="text-sm text-muted-foreground">{total} packages</p>
           <div className="hidden overflow-hidden rounded-card border border-border bg-card sm:block">
             <div className="max-h-[70vh] overflow-auto">
               <table className="w-full min-w-[820px] border-collapse text-left text-sm">
@@ -398,7 +402,7 @@ export function ManagerPackagesClient() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
-                  {filteredPackages.map((packageItem) => (
+                  {packages.map((packageItem) => (
                     <tr className="min-h-11" key={packageItem.id}>
                       <td className="max-w-64 px-4 py-3">
                         <p className="font-semibold">{packageItem.name}</p>
@@ -483,7 +487,7 @@ export function ManagerPackagesClient() {
           </div>
 
           <div className="space-y-4 sm:hidden">
-            {filteredPackages.map((packageItem) => (
+            {packages.map((packageItem) => (
               <article
                 className="flex h-full flex-col gap-4 rounded-card border border-border bg-card p-4 shadow-sm"
                 key={packageItem.id}
@@ -550,6 +554,15 @@ export function ManagerPackagesClient() {
               </article>
             ))}
           </div>
+          {totalPages > 1 ? (
+            <nav aria-label="Package pages" className="mt-5 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-muted-foreground">Page {page} of {totalPages}</p>
+              <div className="flex gap-2">
+                <Button disabled={page <= 1 || loading} onClick={() => { setLoading(true); setPage((value) => value - 1); }} variant="outline">Previous</Button>
+                <Button disabled={page >= totalPages || loading} onClick={() => { setLoading(true); setPage((value) => value + 1); }} variant="outline">Next</Button>
+              </div>
+            </nav>
+          ) : null}
         </>
       )}
 
