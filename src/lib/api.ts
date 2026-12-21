@@ -83,7 +83,10 @@ export async function apiFetch<T>(
   path: string,
   init: RequestInit = {},
 ): Promise<T> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, "");
+  const configuredApiUrl = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, "");
+  const apiUrl = typeof window === "undefined"
+    ? configuredApiUrl
+    : window.location.origin;
 
   if (!apiUrl) {
     throw new ApiError(0, "NEXT_PUBLIC_API_URL is not configured.");
@@ -104,7 +107,12 @@ export async function apiFetch<T>(
 
   let response: Response;
   try {
-    response = await fetch(new URL(path.replace(/^\/+/, ""), `${apiUrl}/`), {
+    const requestPath = path.replace(/^\/+/, "");
+    const fetchPath =
+      typeof window === "undefined"
+        ? requestPath
+        : `api/backend/${requestPath.replace(/^api\/?/, "")}`;
+    response = await fetch(new URL(fetchPath, `${apiUrl}/`), {
       ...init,
       credentials: "include",
       headers,

@@ -137,7 +137,14 @@ async function createAuth() {
     databaseHooks: {
       session: {
         create: {
-          before: async (session) => {
+          before: async (session, context) => {
+            // Better Auth creates the user and first session in one database
+            // transaction during sign-up. A direct collection read here runs
+            // outside that transaction and cannot see the new user yet.
+            if (context?.path === "/sign-up/email") {
+              return;
+            }
+
             if (!ObjectId.isValid(session.userId)) {
               return false;
             }

@@ -4,8 +4,7 @@
 requesting bookings, managing role-based dashboards, and paying for completed
 events.
 
-**Live URL:** `https://<client-domain>` (placeholder; deploy the client before
-replacing this value).
+**Live URL:** https://caterpro-client-mdayatmahmud101-4703.vercel.app
 
 ## Features
 

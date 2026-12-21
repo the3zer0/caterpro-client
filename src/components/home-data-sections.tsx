@@ -197,21 +197,18 @@ export function HomeDataSections() {
 
   return (
     <>
-      <RevealSection className="mx-auto w-full max-w-[1200px] px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-        <SectionHeading
-          action={
-            <Link
-              className={cn(buttonVariants({ variant: "outline" }))}
-              href="/packages"
-            >
-              Browse all services
-              <ArrowRight aria-hidden="true" className="size-4" />
-            </Link>
-          }
-          description="Browse a selection from the live catalog, with clear menus and per-person pricing."
-          eyebrow="From the catalog"
-          title="Featured catering services"
-        />
+      <RevealSection className="relative overflow-hidden bg-[#f7eddf]" id="featured-catering">
+        <div className="relative mx-auto w-full max-w-[1200px] px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
+        <div className="flex flex-col gap-7 border-b border-[#d8c4aa] pb-7 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-2xl">
+            <p className="text-xs font-bold tracking-[0.22em] text-[#8f6a0e] uppercase">From the CaterPro table</p>
+            <h2 className="mt-3 font-display text-4xl leading-tight tracking-[-0.04em] text-[#2b1710] sm:text-5xl">Good things, <em className="text-[#a33b2d]">served here.</em></h2>
+            <p className="mt-3 max-w-xl text-base leading-relaxed text-[#6b5b53]">Meet the menus and local kitchens ready to make your next gathering feel like yours.</p>
+          </div>
+          <Link className={cn(buttonVariants({ variant: "outline" }), "w-fit rounded-full border-[#ad9a87] px-5")} href="/packages">
+            Browse all services <ArrowRight aria-hidden="true" className="size-4" />
+          </Link>
+        </div>
         <div className="mt-8">
           {packages.loading ? (
             <CardGridSkeleton count={3} />
@@ -234,6 +231,7 @@ export function HomeDataSections() {
               icon={UtensilsCrossed}
             />
           )}
+        </div>
         </div>
       </RevealSection>
 
@@ -376,14 +374,12 @@ export function HowItWorks() {
 
       const media = gsap.matchMedia();
       media.add("(prefers-reduced-motion: no-preference)", () => {
-        const line = root.querySelector<HTMLElement>(".how-works-line");
         const stepElements = gsap.utils.toArray<HTMLElement>(
           ".how-works-step",
           root,
         );
-        if (!line || stepElements.length === 0) return;
+        if (stepElements.length === 0) return;
 
-        gsap.set(line, { scaleX: 0, transformOrigin: "left center" });
         gsap.set(stepElements, { autoAlpha: 0, y: 16 });
         gsap
           .timeline({
@@ -393,7 +389,6 @@ export function HowItWorks() {
               once: true,
             },
           })
-          .to(line, { scaleX: 1, duration: 0.5, ease: "power2.out" }, 0)
           .to(
             stepElements,
             {
@@ -413,39 +408,33 @@ export function HowItWorks() {
   );
 
   return (
-    <RevealSection className="bg-accent-soft/15">
+    <RevealSection className="relative overflow-hidden bg-[#2b1710] text-[#fff8f0]">
       <div
-        className="mx-auto w-full max-w-[1200px] px-4 py-16 sm:px-6 lg:px-8 lg:py-20"
+        className="relative mx-auto w-full max-w-[1200px] px-4 py-20 sm:px-6 lg:px-8 lg:py-24"
         ref={stepsRoot}
       >
-        <SectionHeading
-          description="A clear path from idea to a table worth gathering around."
-          eyebrow="How it works"
-          title="Plan with a little more ease"
-        />
+        <div className="max-w-2xl">
+          <p className="text-xs font-bold tracking-[0.22em] text-[#e9c46a] uppercase">A little less planning, a lot more gathering</p>
+          <h2 className="mt-3 font-display text-4xl leading-tight tracking-[-0.04em] sm:text-5xl">How CaterPro <em className="text-[#e9c46a]">works.</em></h2>
+          <p className="mt-3 max-w-xl text-base leading-relaxed text-[#c9b8ac]">From your first menu browse to the last plate, keep every important detail in one place.</p>
+        </div>
         <div className="relative mt-8">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute left-[12.5%] right-[12.5%] top-[42px] z-10 hidden h-px bg-border-strong lg:block"
-          >
-            <span className="how-works-line block h-full origin-left bg-accent" />
-          </div>
           <ol className="relative grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map(({ icon: Icon, title, description }, index) => (
             <li
-              className="how-works-step rounded-card border border-border bg-card p-5"
+              className="how-works-step rounded-[22px] border border-white/15 bg-white/[0.045] p-5 transition-colors hover:bg-white/[0.085] sm:p-6"
               key={title}
             >
-              <span className="relative z-20 inline-flex size-11 items-center justify-center rounded-full border border-border bg-card text-accent">
+              <span className="relative z-20 inline-flex size-11 items-center justify-center rounded-full border border-[#e9c46a]/60 bg-[#2b1710] text-[#e9c46a]">
                 <Icon aria-hidden="true" className="size-5" />
               </span>
-              <p className="mt-4 text-sm font-semibold text-muted-foreground">
-                Step {index + 1}
+              <p className="mt-4 text-xs font-bold tracking-[0.16em] text-[#e9c46a] uppercase">
+                0{index + 1} / Your plan
               </p>
-              <h3 className="mt-1 font-display text-xl font-semibold">
+              <h3 className="mt-1 font-display text-2xl font-semibold text-[#fff8f0]">
                 {title}
               </h3>
-              <p className="mt-2 text-sm text-muted-foreground">
+              <p className="mt-2 text-sm leading-relaxed text-[#c9b8ac]">
                 {description}
               </p>
             </li>
@@ -454,7 +443,7 @@ export function HowItWorks() {
         </div>
         <div className="mt-8 flex justify-center">
           <Link
-            className={cn(buttonVariants({ variant: "default" }))}
+            className={cn(buttonVariants({ variant: "default" }), "rounded-full px-6")}
             href="/packages"
           >
             Start exploring

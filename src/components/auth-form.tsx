@@ -182,7 +182,11 @@ function LoginForm({ callbackURL }: Readonly<{ callbackURL?: string }>) {
             </p>
           ) : null}
         </div>
-        <Button className="w-full" disabled={form.formState.isSubmitting}>
+        <Button
+          className="w-full"
+          disabled={form.formState.isSubmitting}
+          type="submit"
+        >
           {form.formState.isSubmitting ? "Signing in…" : "Sign in"}
         </Button>
       </form>
@@ -286,7 +290,11 @@ function RegisterForm({ callbackURL }: Readonly<{ callbackURL?: string }>) {
             </p>
           ) : null}
         </div>
-        <Button className="w-full" disabled={form.formState.isSubmitting}>
+        <Button
+          className="w-full"
+          disabled={form.formState.isSubmitting}
+          type="submit"
+        >
           {form.formState.isSubmitting ? "Creating account…" : "Create account"}
         </Button>
       </form>

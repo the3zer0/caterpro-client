@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Mail, Phone } from "lucide-react";
 import { ContactForm } from "@/components/contact-form";
-import { PageHeader } from "@/components/ui-kit/page-header";
+import { RevealSection } from "@/components/ui-kit/motion-primitives";
 
 export default function ContactPage() {
   const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim();
@@ -12,23 +12,22 @@ export default function ContactPage() {
       className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-12 sm:px-6 lg:px-8 lg:py-16"
       id="main-content"
     >
-      <PageHeader
-        title="Contact Us"
-        description="Have a question about planning an event? We’d be glad to hear from you."
-      />
-      <div className="mt-10 grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-12">
-        <aside className="rounded-card border border-border bg-card p-6 sm:p-8">
-          <h2 className="font-display text-2xl font-semibold">
-            Let’s talk about your gathering
-          </h2>
-          <p className="mt-3 text-muted-foreground">
+      <RevealSection className="relative mt-4 overflow-hidden rounded-[28px] bg-[#f7eddf] p-6 sm:p-10 lg:p-14">
+      <div className="relative grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-12">
+        <aside className="flex flex-col justify-between rounded-[24px] bg-[#2b1710] p-6 text-[#fff8f0] sm:p-8 lg:p-9">
+          <div>
+          <p className="text-xs font-bold tracking-[0.22em] text-[#e9c46a] uppercase">We’re here for it</p>
+          <h1 className="mt-4 font-display text-4xl leading-tight tracking-[-0.04em] sm:text-5xl">
+            Let’s talk about <em className="text-[#e9c46a]">your gathering.</em>
+          </h1>
+          <p className="mt-4 leading-relaxed text-[#c9b8ac]">
             Share a few details in the form and we’ll be glad to help you find
             your way around CaterPro.
           </p>
-          <div className="mt-6 space-y-3">
+          <div className="mt-7 space-y-3">
             {email ? (
               <a
-                className="inline-flex min-h-11 items-center gap-3 text-primary underline underline-offset-4"
+                className="inline-flex min-h-11 items-center gap-3 text-[#e9c46a] underline underline-offset-4"
                 href={`mailto:${email}`}
               >
                 <Mail aria-hidden="true" className="size-4" />
@@ -37,7 +36,7 @@ export default function ContactPage() {
             ) : null}
             {phone ? (
               <a
-                className="flex min-h-11 items-center gap-3 text-primary underline underline-offset-4"
+                className="flex min-h-11 items-center gap-3 text-[#e9c46a] underline underline-offset-4"
                 href={`tel:${phone}`}
               >
                 <Phone aria-hidden="true" className="size-4" />
@@ -45,16 +44,20 @@ export default function ContactPage() {
               </a>
             ) : null}
           </div>
-          <p className="mt-6 border-t border-border pt-5 text-sm text-muted-foreground">
+          </div>
+          <p className="mt-8 border-t border-white/15 pt-5 text-sm text-[#c9b8ac]">
             Are you a catering business?{" "}
-            <Link className="text-primary underline underline-offset-4" href="/register">
+            <Link className="text-[#e9c46a] underline underline-offset-4" href="/register">
               Create a partner account
             </Link>{" "}
             to get started.
           </p>
         </aside>
-        <ContactForm recipient={email ?? ""} />
+        <div className="rounded-[24px] border border-[#decdb8] bg-[#fffaf3] p-1.5 shadow-[0_20px_60px_-40px_#442418] sm:p-2">
+          <ContactForm recipient={email ?? ""} />
+        </div>
       </div>
+      </RevealSection>
     </main>
   );
 }

@@ -1,6 +1,21 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async rewrites() {
+    const apiOrigin = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, "");
+    if (!apiOrigin) return [];
+
+    return {
+      beforeFiles: [],
+      afterFiles: [
+        {
+          source: "/api/backend/:path*",
+          destination: `${apiOrigin}/api/:path*`,
+        },
+      ],
+      fallback: [],
+    };
+  },
   cacheComponents: true,
   partialPrefetching: true,
   images: {
