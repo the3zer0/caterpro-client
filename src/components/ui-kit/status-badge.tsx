@@ -29,6 +29,7 @@ export type BookingStatus =
 export type PaymentStatus =
   | "Pending"
   | "Awaiting Payment"
+  | "Unpaid"
   | "Paid"
   | "Failed"
   | "Refunded";
@@ -67,6 +68,10 @@ const statusStyles: Record<
     className: "border-success/25 bg-success/10 text-success",
   },
   "Awaiting Payment": {
+    icon: CreditCard,
+    className: "border-warning/30 bg-warning-surface text-warning",
+  },
+  Unpaid: {
     icon: CreditCard,
     className: "border-warning/30 bg-warning-surface text-warning",
   },
