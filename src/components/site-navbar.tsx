@@ -8,12 +8,13 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ChevronDown,
   Menu as MenuIcon,
   UserRound,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui-kit/motion-toast";
 import { BrandLink } from "@/components/brand-link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -144,25 +145,35 @@ function NavigationLink({
   label,
   active,
   onClick,
+  indicatorLayoutId,
 }: Readonly<{
   href: string;
   label: string;
   active: boolean;
   onClick?: () => void;
+  indicatorLayoutId?: string;
 }>) {
   return (
     <Link
       aria-current={active ? "page" : undefined}
       className={cn(
-        "inline-flex min-h-11 items-center rounded-control px-3 text-sm font-medium transition-colors hover:bg-muted hover:text-foreground",
+        "relative inline-flex min-h-11 items-center rounded-control px-3 text-sm font-medium transition-colors hover:bg-muted hover:text-foreground",
         active
-          ? "text-primary underline decoration-2 underline-offset-8"
+          ? "text-primary"
           : "text-muted-foreground",
       )}
       href={href}
       onClick={onClick}
     >
-      {label}
+      {active && indicatorLayoutId ? (
+        <motion.span
+          aria-hidden="true"
+          className="absolute inset-x-3 bottom-1 h-0.5 rounded-pill bg-primary"
+          layoutId={indicatorLayoutId}
+          transition={{ duration: 0.2, ease: "easeOut" }}
+        />
+      ) : null}
+      <span className="relative z-10">{label}</span>
     </Link>
   );
 }
@@ -248,6 +259,7 @@ export function SiteNavbar() {
 function SiteNavbarContent() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const reducedMotion = useReducedMotion() !== false;
   const { pending, signingOut, user, signOut } =
     useContext(AuthSessionContext);
 
@@ -261,6 +273,7 @@ function SiteNavbarContent() {
             <NavigationLink
               active={isActivePath(pathname, item.href)}
               href={item.href}
+              indicatorLayoutId="site-nav-active"
               key={item.href}
               label={item.label}
             />
@@ -287,20 +300,44 @@ function SiteNavbarContent() {
               <SheetTitle className="sr-only">CaterPro navigation</SheetTitle>
               <BrandLink />
             </SheetHeader>
-            <nav
-              aria-label="Mobile navigation"
-              className="flex flex-col gap-1 p-4"
-            >
-              {navigation.map((item) => (
-                <NavigationLink
-                  active={isActivePath(pathname, item.href)}
-                  href={item.href}
-                  key={item.href}
-                  label={item.label}
-                  onClick={() => setMenuOpen(false)}
-                />
-              ))}
-            </nav>
+            <AnimatePresence initial={false}>
+              {menuOpen ? (
+                <motion.nav
+                  aria-label="Mobile navigation"
+                  className="flex flex-col gap-1 p-4"
+                  initial={reducedMotion ? false : "hidden"}
+                  animate={reducedMotion ? undefined : "visible"}
+                  exit={reducedMotion ? undefined : "hidden"}
+                  variants={{
+                    hidden: { opacity: 0 },
+                    visible: {
+                      opacity: 1,
+                      transition: { staggerChildren: reducedMotion ? 0 : 0.04 },
+                    },
+                  }}
+                  transition={{ duration: reducedMotion ? 0 : 0.18 }}
+                >
+                  {navigation.map((item) => (
+                    <motion.div
+                      key={item.href}
+                      variants={{
+                        hidden: { opacity: 0, y: reducedMotion ? 0 : 6 },
+                        visible: { opacity: 1, y: 0 },
+                      }}
+                      transition={{ duration: reducedMotion ? 0 : 0.18 }}
+                    >
+                      <NavigationLink
+                        active={isActivePath(pathname, item.href)}
+                        href={item.href}
+                        indicatorLayoutId="site-mobile-nav-active"
+                        label={item.label}
+                        onClick={() => setMenuOpen(false)}
+                      />
+                    </motion.div>
+                  ))}
+                </motion.nav>
+              ) : null}
+            </AnimatePresence>
             <div className="mt-auto border-t border-border p-4">
               <div className="flex flex-col gap-2">
                 {pending ? (
