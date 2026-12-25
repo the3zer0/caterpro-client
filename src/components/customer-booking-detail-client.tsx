@@ -101,9 +101,9 @@ export function CustomerBookingDetailClient({
         </p>
       ) : null}
       <BookingStatusTimeline status={booking.status} />
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-6 lg:grid-cols-2 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <BookingPackageSnapshot booking={booking} />
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <BookingEventDetails booking={booking} />
           <BookingTotals booking={booking} />
           <div className="space-y-4">

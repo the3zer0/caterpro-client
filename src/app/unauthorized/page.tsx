@@ -15,7 +15,7 @@ export default function UnauthorizedPage() {
         You don’t have permission to view this page. Contact an administrator
         if you think this is a mistake.
       </p>
-      <BackToHome />
+      <BackToHome className="mt-6" />
     </main>
   );
 }

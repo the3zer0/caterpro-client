@@ -450,7 +450,7 @@ export function AdminTransactionsClient() {
       />
       <PaymentAnalytics role="admin" />
       <form
-        className="grid gap-3 rounded-card border border-border bg-card p-4 sm:grid-cols-[minmax(12rem,1fr)_12rem_auto]"
+        className="grid gap-3 rounded-card border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-[minmax(12rem,1fr)_12rem_auto]"
         onSubmit={(event) => {
           event.preventDefault();
           setQuery(searchText.trim());
@@ -485,7 +485,7 @@ export function AdminTransactionsClient() {
           </select>
         </label>
         <button
-          className={cn(buttonVariants(), "self-end")}
+          className={cn(buttonVariants(), "justify-self-start self-end sm:col-span-2 lg:col-span-1")}
           type="submit"
         >
           Apply filters

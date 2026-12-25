@@ -258,7 +258,7 @@ export function PackageFormDialog({
       }}
     >
       <DialogContent className="max-h-[92dvh] max-w-4xl overflow-y-auto p-0 sm:max-w-4xl">
-        <form noValidate onSubmit={handleSubmit(onSubmit)}>
+        <form className="min-w-0" noValidate onSubmit={handleSubmit(onSubmit)}>
           <DialogHeader className="border-b border-border p-5 pr-14 sm:p-7">
             <DialogTitle className="font-display text-2xl">
               {packageToEdit ? "Edit package" : "Create a package"}
@@ -464,7 +464,8 @@ export function PackageFormDialog({
                   )}
                   {uploading ? "Uploading…" : "Upload images"}
                 </Label>
-                <Input
+                {/* A plain input: the Input component's width would undo sr-only. */}
+                <input
                   accept="image/*"
                   className="sr-only"
                   disabled={uploading}
@@ -668,7 +669,7 @@ export function PackageFormDialog({
             </section>
           </div>
 
-          <DialogFooter className="sticky bottom-0 z-10 border-t border-border bg-card p-4 sm:px-7">
+          <DialogFooter className="mx-0 mb-0 sticky bottom-0 z-10 border-t border-border bg-card p-4 sm:px-7">
             <Button
               disabled={isSubmitting || uploading}
               onClick={() => onOpenChange(false)}

@@ -10,6 +10,7 @@ import {
   ClipboardList,
   CreditCard,
   LayoutDashboard,
+  LogOut,
   Menu,
   PackageOpen,
   Search,
@@ -20,11 +21,12 @@ import {
 } from "lucide-react";
 import { toast } from "@/components/ui-kit/motion-toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuGroup,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
@@ -199,6 +201,27 @@ function AccessRequired() {
   );
 }
 
+function SessionCheckFailed({ onRetry }: Readonly<{ onRetry: () => void }>) {
+  return (
+    <main
+      className="flex min-h-[65vh] flex-col items-center justify-center px-5 text-center"
+      id="main-content"
+    >
+      <ShieldCheck aria-hidden="true" className="size-10 text-accent" />
+      <h1 className="mt-4 font-display text-3xl font-semibold">
+        We couldn’t check your account
+      </h1>
+      <p className="mt-2 max-w-lg text-muted-foreground" role="alert">
+        You may still be signed in. Check your connection, wait a few seconds,
+        and try again.
+      </p>
+      <Button className="mt-6" onClick={onRetry}>
+        Try again
+      </Button>
+    </main>
+  );
+}
+
 function DashboardAuthRequired({ children }: Readonly<{ children: ReactNode }>) {
   if (!process.env.NEXT_PUBLIC_APP_URL?.trim()) {
     return <AccessRequired />;
@@ -234,11 +257,15 @@ function ProfileMenu({
         <span className="hidden max-w-36 truncate lg:block">{name}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuLabel className="truncate">{name}</DropdownMenuLabel>
+        {/* Base UI throws when a group label is rendered outside a group. */}
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="truncate">{name}</DropdownMenuLabel>
+        </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem
           render={
             <Link href={`${dashboardPathByRole[role]}/profile`}>
+              <UserRound aria-hidden="true" />
               <span>Profile</span>
             </Link>
           }
@@ -252,6 +279,7 @@ function ProfileMenu({
           }
         />
         <DropdownMenuItem disabled={signingOut} onClick={onSignOut}>
+          <LogOut aria-hidden="true" />
           {signingOut ? "Signing out…" : "Logout"}
         </DropdownMenuItem>
       </DropdownMenuContent>
@@ -264,7 +292,7 @@ function AuthenticatedDashboardShell({
 }: Readonly<{ children: ReactNode }>) {
   const pathname = usePathname();
   const router = useRouter();
-  const { data, isPending } = authClient.useSession();
+  const { data, error, isPending, refetch } = authClient.useSession();
   const [menuOpen, setMenuOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [search, setSearch] = useState("");
@@ -324,6 +352,11 @@ function AuthenticatedDashboardShell({
         role="status"
       />
     );
+  }
+
+  // A failed check is not the same as being signed out.
+  if (!role && error) {
+    return <SessionCheckFailed onRetry={() => void refetch()} />;
   }
 
   if (!role) {

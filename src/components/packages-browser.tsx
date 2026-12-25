@@ -343,11 +343,11 @@ function PackagesBrowserContent({
   return (
     <div>
       <form
-        className="rounded-card border border-border bg-card p-4 sm:p-6"
+        className="@container rounded-card border border-border bg-card p-4 sm:p-6"
         onSubmit={applyFilters}
       >
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(14rem,2fr)_repeat(4,minmax(8rem,1fr))] lg:items-end">
-          <div className="sm:col-span-2 lg:col-span-1">
+        <div className="grid gap-4 @md:grid-cols-2 @4xl:grid-cols-[minmax(14rem,2fr)_repeat(4,minmax(8rem,1fr))] @4xl:items-end">
+          <div className="@md:col-span-2 @4xl:col-span-1">
             <Label htmlFor="package-search">Search packages</Label>
             <div className="relative mt-1">
               <Search
@@ -411,7 +411,7 @@ function PackagesBrowserContent({
               value={maxPrice}
             />
           </div>
-          <div className="sm:col-span-2 lg:col-span-1">
+          <div>
             <Label htmlFor="package-sort">Sort by</Label>
             <select
               className="mt-1 h-11 w-full rounded-control border border-input bg-card px-3 text-sm"
@@ -481,9 +481,13 @@ function PackagesBrowserContent({
         ) : null}
       </div>
 
-      <div className="mt-4">
+      {/* Columns follow the container, since the dashboard sidebar narrows it. */}
+      <div className="@container mt-4">
         {catalog.loading ? (
-          <CardGridSkeleton count={6} />
+          <CardGridSkeleton
+            columnsClassName="@xl:grid-cols-2 @4xl:grid-cols-3"
+            count={6}
+          />
         ) : catalog.error ? (
           <ErrorState
             description={catalog.error}
@@ -491,7 +495,7 @@ function PackagesBrowserContent({
           />
         ) : catalog.data?.items.length ? (
           <>
-            <div className="grid grid-cols-1 items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 items-stretch gap-6 @xl:grid-cols-2 @4xl:grid-cols-3">
               {catalog.data.items.map((item) => (
                 <PackageCard item={item} key={item.id} />
               ))}

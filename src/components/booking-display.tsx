@@ -3,6 +3,7 @@ import { PublicImage } from "@/components/public-image";
 import { PriceTag } from "@/components/ui-kit/price-tag";
 import { StatusBadge } from "@/components/ui-kit/status-badge";
 import type { Booking, BookingStatus } from "@/lib/booking-types";
+import { cn } from "@/lib/utils";
 
 const progressStatuses: readonly BookingStatus[] = [
   "Pending",
@@ -44,7 +45,7 @@ export function BookingStatusTimeline({
           </p>
         </div>
       ) : (
-        <ol className="mt-5 grid grid-cols-1 gap-3 @xl:grid-cols-5">
+        <ol className="mt-5 grid grid-cols-1 rounded-card border border-border bg-card p-5 @xl:grid-cols-5 @xl:px-3 @xl:py-6">
           {progressStatuses.map((step, index) => {
             const complete = index < currentIndex;
             const current = index === currentIndex;
@@ -52,24 +53,33 @@ export function BookingStatusTimeline({
             return (
               <li
                 aria-current={current ? "step" : undefined}
-                className="flex items-center gap-3 rounded-control border border-border bg-card p-3 @xl:flex-col @xl:items-start @xl:justify-center @xl:p-4"
+                className="relative flex items-center gap-3 pb-5 last:pb-0 @xl:flex-col @xl:gap-2.5 @xl:pb-0 @xl:text-center"
                 key={step}
               >
+                {index < progressStatuses.length - 1 ? (
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "absolute top-9 bottom-0 left-[17px] w-0.5 @xl:top-[17px] @xl:bottom-auto @xl:left-[calc(50%+18px)] @xl:h-0.5 @xl:w-[calc(100%-36px)]",
+                      complete ? "bg-accent" : "bg-border",
+                    )}
+                  />
+                ) : null}
                 <span
-                  className={
-                    complete || current
-                      ? "inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-accent-soft/30 text-accent"
-                      : "inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground"
-                  }
+                  className={cn(
+                    "inline-flex size-9 shrink-0 items-center justify-center rounded-full",
+                    complete && "bg-accent text-accent-foreground",
+                    current && "bg-accent-soft/30 text-accent ring-2 ring-accent",
+                    !complete && !current && "bg-muted text-muted-foreground",
+                  )}
                 >
                   <Icon aria-hidden="true" className="size-4" />
                 </span>
                 <span
-                  className={
-                    current
-                      ? "font-semibold"
-                      : "text-sm text-muted-foreground"
-                  }
+                  className={cn(
+                    "text-sm",
+                    current ? "font-semibold" : "text-muted-foreground",
+                  )}
                 >
                   {step}
                   {current ? <span className="sr-only">, current step</span> : null}
@@ -89,18 +99,18 @@ export function BookingPackageSnapshot({
   const snapshot = booking.packageSnapshot;
 
   return (
-    <section className="rounded-card border border-border bg-card p-5 sm:p-6">
-      <p className="text-sm font-semibold tracking-[0.12em] text-accent uppercase">
+    <section className="@container min-w-0 rounded-card border border-border bg-card p-5 sm:p-6">
+      <p className="text-xs font-semibold tracking-[0.12em] text-accent uppercase">
         Package at time of booking
       </p>
-      <div className="mt-4 grid gap-5 sm:grid-cols-[10rem_1fr]">
+      <div className="mt-4 grid gap-5 @lg:grid-cols-[12rem_minmax(0,1fr)]">
         <PublicImage
           alt={snapshot.name}
-          className="aspect-[4/3] rounded-control"
-          sizes="(min-width: 640px) 160px, 100vw"
+          className="aspect-[16/9] rounded-control @lg:aspect-[4/3]"
+          sizes="(min-width: 1024px) 50vw, 100vw"
           src={snapshot.images[0]}
         />
-        <div>
+        <div className="min-w-0">
           <h2 className="font-display text-xl font-semibold">{snapshot.name}</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             {snapshot.description}
@@ -115,25 +125,35 @@ export function BookingPackageSnapshot({
       </div>
       {snapshot.menuItems.length ? (
         <div className="mt-6 border-t border-border pt-5">
-          <h3 className="font-display text-lg font-semibold">Saved menu</h3>
-          <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div className="flex items-baseline justify-between gap-3">
+            <h3 className="font-display text-lg font-semibold">Saved menu</h3>
+            <span className="text-sm text-muted-foreground">
+              {snapshot.menuItems.length}{" "}
+              {snapshot.menuItems.length === 1 ? "dish" : "dishes"}
+            </span>
+          </div>
+          <ul className="mt-2 divide-y divide-border">
             {snapshot.menuItems.map((menuItem) => (
               <li
-                className="flex items-start gap-3 rounded-control bg-muted/50 p-3"
+                className="flex items-start gap-4 py-4 last:pb-0"
                 key={menuItem.id}
               >
                 {menuItem.image ? (
                   <PublicImage
                     alt=""
-                    className="size-14 shrink-0 rounded-control"
-                    sizes="56px"
+                    className="size-16 shrink-0 rounded-control"
+                    sizes="64px"
                     src={menuItem.image}
                   />
                 ) : null}
-                <span>
-                  <span className="block font-medium">{menuItem.name}</span>
-                  <span className="block text-xs text-accent">
-                    {menuItem.foodCategory}
+                <span className="min-w-0 flex-1">
+                  <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                    <span className="min-w-0 font-semibold break-words">
+                      {menuItem.name}
+                    </span>
+                    <span className="rounded-pill bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+                      {menuItem.foodCategory}
+                    </span>
                   </span>
                   {menuItem.description ? (
                     <span className="mt-1 block text-sm text-muted-foreground">

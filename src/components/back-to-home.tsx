@@ -3,10 +3,10 @@ import { ArrowLeft } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export function BackToHome() {
+export function BackToHome({ className }: Readonly<{ className?: string }>) {
   return (
     <Link
-      className={cn(buttonVariants({ variant: "outline" }), "mt-6")}
+      className={cn(buttonVariants({ variant: "outline" }), className)}
       href="/"
     >
       <ArrowLeft aria-hidden="true" className="size-4" />

@@ -18,6 +18,7 @@ import {
   ArrowRight,
   CalendarDays,
   ClipboardList,
+  Clock3,
   CreditCard,
   PackageOpen,
   UsersRound,
@@ -404,7 +405,8 @@ function BookingTable({
         </p>
       ) : (
         <>
-          <div className="mt-4 hidden overflow-x-auto sm:block">
+          {/* relative keeps the hidden header text inside this scroll area. */}
+          <div className="relative mt-4 hidden overflow-x-auto sm:block">
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead className="bg-muted">
                 <tr>
@@ -626,11 +628,15 @@ function ManagerOverview({ data }: Readonly<{ data: ManagerDashboardSummary }>) 
 }
 
 function AdminOverview({ data }: Readonly<{ data: AdminDashboardSummary }>) {
+  const pendingBookings =
+    data.bookingDistribution.find((item) => item.status === "Pending")
+      ?.bookings ?? 0;
   const stats = [
     { label: "Customers", value: statsNumber(data.stats.customers), icon: UsersRound },
     { label: "Managers", value: statsNumber(data.stats.managers), icon: UsersRound },
     { label: "Packages", value: statsNumber(data.stats.packages), icon: PackageOpen },
     { label: "Bookings", value: statsNumber(data.stats.bookings), icon: ClipboardList },
+    { label: "Pending bookings", value: statsNumber(pendingBookings), icon: Clock3 },
     { label: "Completed events", value: statsNumber(data.stats.completedEvents), icon: CalendarDays },
     { label: "Revenue received", value: <PriceTag amount={data.stats.totalRevenue} />, icon: CreditCard },
     {
@@ -656,7 +662,7 @@ function AdminOverview({ data }: Readonly<{ data: AdminDashboardSummary }>) {
           </Link>
         }
       />
-      <div className="grid items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {stats.map((item) => (
           <SummaryCard key={item.label} {...item} />
         ))}
