@@ -8,6 +8,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui-kit/error-state";
 import { LoadingSkeletons } from "@/components/ui-kit/loading-skeletons";
 import { StatusBadge } from "@/components/ui-kit/status-badge";
+import { BookingIssue, BookingReview } from "@/components/booking-feedback";
 import { PayNowButton } from "@/components/pay-now-button";
 import { ApiError, apiFetch } from "@/lib/api";
 import { bookingSchema, type Booking } from "@/lib/booking-types";
@@ -65,6 +66,8 @@ export function CustomerBookingDetailClient({
   }
 
   const booking = resource.data;
+  const updateBooking = (data: Booking) =>
+    setResource((current) => ({ ...current, data }));
 
   return (
     <div className="space-y-7">
@@ -89,6 +92,14 @@ export function CustomerBookingDetailClient({
         </div>
         <StatusBadge status={booking.status} />
       </header>
+      {booking.cancellation ? (
+        <p
+          className="rounded-control border border-destructive/25 bg-destructive/5 p-4 text-sm"
+          role="status"
+        >
+          CaterPro cancelled this booking: {booking.cancellation.reason}
+        </p>
+      ) : null}
       <BookingStatusTimeline status={booking.status} />
       <div className="grid gap-6 lg:grid-cols-2">
         <BookingPackageSnapshot booking={booking} />
@@ -99,6 +110,8 @@ export function CustomerBookingDetailClient({
             <BookingPaymentStatus booking={booking} />
             <PayNowButton booking={booking} />
           </div>
+          <BookingReview booking={booking} onUpdated={updateBooking} />
+          <BookingIssue booking={booking} onUpdated={updateBooking} />
         </div>
       </div>
       {booking.completedAt ? (

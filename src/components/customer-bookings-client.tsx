@@ -14,8 +14,8 @@ import { PriceTag } from "@/components/ui-kit/price-tag";
 import { StatusBadge } from "@/components/ui-kit/status-badge";
 import { PayNowButton } from "@/components/pay-now-button";
 import { ApiError, apiFetch } from "@/lib/api";
-import { bookingDisplayStatus, type Booking, type BookingEnvelope } from "@/lib/booking-types";
-import { formatBookingDate } from "@/components/booking-display";
+import { type Booking, type BookingEnvelope } from "@/lib/booking-types";
+import { formatBookingDate, PaymentBadge } from "@/components/booking-display";
 import { useBookings } from "@/lib/use-bookings";
 import { cn } from "@/lib/utils";
 
@@ -29,7 +29,7 @@ function BookingActions({
   pending: boolean;
 }>) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-2 sm:flex-nowrap sm:justify-end">
       <Link
         className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
         href={`/dashboard/customer/bookings/${encodeURIComponent(booking.id)}`}
@@ -101,7 +101,7 @@ export function CustomerBookingsClient() {
       />
       {items.length === 0 ? (
         <EmptyState
-          action={{ label: "Explore catering services", href: "/packages" }}
+          action={{ label: "Explore catering services", href: "/dashboard/customer/packages" }}
           description="Your booking requests will appear here after you request a package."
           icon={CalendarDays}
           title="No bookings yet"
@@ -110,28 +110,28 @@ export function CustomerBookingsClient() {
         <>
           <div className="hidden overflow-hidden rounded-card border border-border bg-card sm:block">
             <div className="max-h-[70vh] overflow-auto">
-              <table className="w-full min-w-[980px] border-collapse text-left text-sm">
+              <table className="w-full min-w-[820px] border-collapse text-left text-sm">
                 <thead className="sticky top-0 z-10 bg-muted text-foreground">
                   <tr>
-                    <th className="h-12 px-4 font-semibold" scope="col">
+                    <th className="h-12 px-3 font-semibold" scope="col">
                       Package
                     </th>
-                    <th className="h-12 px-4 font-semibold" scope="col">
-                      Event
-                    </th>
-                    <th className="h-12 px-4 font-semibold" scope="col">
+                    <th className="h-12 px-3 font-semibold" scope="col">
                       Date
                     </th>
-                    <th className="h-12 px-4 font-semibold" scope="col">
+                    <th className="h-12 px-3 font-semibold" scope="col">
                       Guests
                     </th>
-                    <th className="h-12 px-4 font-semibold" scope="col">
+                    <th className="h-12 px-3 font-semibold" scope="col">
                       Total
                     </th>
-                    <th className="h-12 px-4 font-semibold" scope="col">
-                      Status
+                    <th className="h-12 px-3 font-semibold" scope="col">
+                      Booking
                     </th>
-                    <th className="h-12 px-4 text-right font-semibold" scope="col">
+                    <th className="h-12 px-3 font-semibold" scope="col">
+                      Payment
+                    </th>
+                    <th className="h-12 px-3 text-right font-semibold" scope="col">
                       Actions
                     </th>
                   </tr>
@@ -139,7 +139,7 @@ export function CustomerBookingsClient() {
                 <tbody className="divide-y divide-border">
                   {items.map((booking) => (
                     <tr key={booking.id}>
-                      <td className="max-w-56 px-4 py-3">
+                      <td className="max-w-56 px-3 py-3">
                         <p className="font-semibold">
                           {booking.packageSnapshot.name}
                         </p>
@@ -147,18 +147,20 @@ export function CustomerBookingsClient() {
                           {booking.eventType}
                         </p>
                       </td>
-                      <td className="px-4 py-3">{booking.eventType}</td>
-                      <td className="px-4 py-3">
+                      <td className="px-3 py-3">
                         {formatBookingDate(booking.eventDate)}
                       </td>
-                      <td className="px-4 py-3">{booking.guestCount}</td>
-                      <td className="px-4 py-3">
+                      <td className="px-3 py-3">{booking.guestCount}</td>
+                      <td className="px-3 py-3">
                         <PriceTag amount={booking.totalAmount} />
                       </td>
-                      <td className="px-4 py-3">
-                        <StatusBadge status={bookingDisplayStatus(booking)} />
+                      <td className="px-3 py-3">
+                        <StatusBadge status={booking.status} />
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-3 py-3">
+                        <PaymentBadge booking={booking} />
+                      </td>
+                      <td className="px-3 py-3">
                         <div className="flex justify-end">
                           <BookingActions
                             booking={booking}
@@ -201,7 +203,10 @@ export function CustomerBookingsClient() {
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <PriceTag amount={booking.totalAmount} />
-                  <StatusBadge status={bookingDisplayStatus(booking)} />
+                  <div className="flex flex-wrap gap-2">
+                    <StatusBadge status={booking.status} />
+                    <PaymentBadge booking={booking} />
+                  </div>
                 </div>
                 <BookingActions
                   booking={booking}

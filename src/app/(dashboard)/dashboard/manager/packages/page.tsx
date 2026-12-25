@@ -7,5 +7,5 @@ type ManagerPackagesPageProps = Readonly<{
 export default async function ManagerPackagesPage({ searchParams }: ManagerPackagesPageProps) {
   const params = await searchParams;
   const query = Array.isArray(params.q) ? params.q[0] ?? "" : params.q ?? "";
-  return <ManagerPackagesClient initialSearch={query} />;
+  return <ManagerPackagesClient initialSearch={query} key={query} />;
 }

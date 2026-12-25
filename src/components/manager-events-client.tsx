@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, CalendarCheck2, MapPin, UsersRound } from "lucide-react";
+import { ArrowRight, CalendarCheck2, MapPin, UserRound, UsersRound, Wallet } from "lucide-react";
 import { toast } from "@/components/ui-kit/motion-toast";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui-kit/empty-state";
 import { ErrorState } from "@/components/ui-kit/error-state";
 import { LoadingSkeletons } from "@/components/ui-kit/loading-skeletons";
 import { PageHeader } from "@/components/ui-kit/page-header";
+import { PriceTag } from "@/components/ui-kit/price-tag";
 import { StatusBadge } from "@/components/ui-kit/status-badge";
 import { ApiError, apiFetch } from "@/lib/api";
 import {
@@ -116,13 +117,27 @@ function EventCard({
           <UsersRound aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           {booking.guestCount} guests
         </p>
+        <p className="flex items-start gap-2">
+          <Wallet aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          <PriceTag amount={booking.totalAmount} />
+        </p>
+        <p className="flex min-w-0 items-start gap-2 sm:col-span-2">
+          <UserRound aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          <span className="min-w-0 break-words">
+            <span className="font-medium text-foreground">
+              {booking.customer?.name || "Unknown customer"}
+            </span>
+            {booking.customer?.phone ? ` · ${booking.customer.phone}` : null}
+            {booking.customer?.email ? ` · ${booking.customer.email}` : null}
+          </span>
+        </p>
       </div>
       <div className="mt-5 border-t border-border pt-4">
         <EventStatusStepper status={booking.status} />
       </div>
       {nextStatus ? (
         <Button
-          className="mt-auto self-start"
+          className="mt-5 self-start"
           disabled={pending}
           onClick={() => onAdvance(booking, nextStatus)}
         >
@@ -141,7 +156,7 @@ function EventCard({
 export function ManagerEventsClient() {
   const [page, setPage] = useState(1);
   const { data: bookings, pagination, loading, error, retry } = useBookings(
-    "/api/manager/bookings",
+    "/api/manager/bookings?scope=events",
     page,
   );
   const [pendingBookingId, setPendingBookingId] = useState<string | null>(null);
@@ -244,7 +259,7 @@ export function ManagerEventsClient() {
       {pagination && pagination.totalPages > 1 ? (
         <nav aria-label="Event pages" className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground">
-            {pagination.total} bookings · Page {pagination.page} of {pagination.totalPages}
+            {pagination.total} events · Page {pagination.page} of {pagination.totalPages}
           </p>
           <div className="flex gap-2">
             <Button disabled={page <= 1 || loading} onClick={() => setPage((value) => value - 1)} variant="outline">Previous</Button>

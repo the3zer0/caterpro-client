@@ -633,8 +633,18 @@ export function PackageFormDialog({
                           id={`menu-image-${index}`}
                           placeholder="https://"
                           type="url"
+                          aria-invalid={Boolean(errors.menuItems?.[index]?.image)}
                           {...register(`menuItems.${index}.image` as const)}
                         />
+                        {errors.menuItems?.[index]?.image ? (
+                          <p className="text-sm text-destructive" role="alert">
+                            Enter a full image URL that starts with https://.
+                          </p>
+                        ) : (
+                          <p className="text-xs text-muted-foreground">
+                            Use an image from i.ibb.co, Unsplash, or Cloudinary.
+                          </p>
+                        )}
                       </div>
                       <div className="flex items-end justify-end">
                         <Button

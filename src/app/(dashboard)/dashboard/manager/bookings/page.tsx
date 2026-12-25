@@ -11,5 +11,5 @@ export default async function ManagerBookingsPage({
   const bookingId = Array.isArray(query.booking)
     ? query.booking[0] ?? ""
     : query.booking ?? "";
-  return <ManagerBookingsClient initialBookingId={bookingId} />;
+  return <ManagerBookingsClient initialBookingId={bookingId} key={bookingId} />;
 }
