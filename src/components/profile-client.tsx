@@ -96,7 +96,7 @@ function Field({
   const common =
     "min-h-11 w-full rounded-control border border-input bg-background px-3 py-2 outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40";
   return (
-    <div className="grid gap-1.5">
+    <div className="grid content-start gap-1.5">
       <label className="text-sm font-medium" htmlFor={id}>{label}</label>
       {multiline ? (
         <textarea
@@ -246,7 +246,7 @@ export function ProfileClient({ role }: Readonly<{ role: Role }>) {
             <h2 className="font-display text-xl font-semibold" id="personal-profile-heading">Personal information</h2>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <Field error={errors.name} label="Full name" name="name" onChange={updateField} required value={fields.name} />
-              <div className="grid gap-1.5">
+              <div className="grid content-start gap-1.5">
                 <label className="text-sm font-medium" htmlFor="profile-email">Email</label>
                 <input className="min-h-11 rounded-control border border-input bg-muted px-3" id="profile-email" readOnly value={profile.email} />
                 <p className="text-xs text-muted-foreground">Email address cannot be changed here.</p>
