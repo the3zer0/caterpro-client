@@ -12,10 +12,10 @@ import {
   ChefHat,
   HeartHandshake,
   MapPin,
-  Star,
   UtensilsCrossed,
 } from "lucide-react";
 import { PackageCard } from "@/components/package-card";
+import { StarRating } from "@/components/star-rating";
 import { PublicImage } from "@/components/public-image";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -106,6 +106,11 @@ function CategoryCard({ category }: Readonly<{ category: CateringCategory }>) {
         <PublicImage
           alt=""
           className="size-20 shrink-0 rounded-control"
+          fallback={
+            <span className="flex size-full items-center justify-center bg-accent-soft/25 text-accent">
+              <UtensilsCrossed aria-hidden="true" className="size-7" />
+            </span>
+          }
           src={category.image}
         />
         <span className="min-w-0">
@@ -153,18 +158,7 @@ function ReviewCard({ review }: Readonly<{ review: FeaturedReview }>) {
   return (
     <HoverLift className="h-full transition-shadow hover:shadow-md">
       <figure className="flex h-full flex-col rounded-card border border-border bg-card p-6">
-        <div aria-label={`${review.rating} out of 5 stars`} className="flex gap-1">
-          {Array.from({ length: 5 }, (_, index) => (
-            <Star
-              aria-hidden="true"
-              className={cn(
-                "size-4",
-                index < review.rating ? "fill-accent text-accent" : "text-border",
-              )}
-              key={index}
-            />
-          ))}
-        </div>
+        <StarRating rating={review.rating} />
         <blockquote className="mt-4 flex-1 text-base leading-relaxed">
           “{review.comment}”
         </blockquote>
@@ -172,6 +166,11 @@ function ReviewCard({ review }: Readonly<{ review: FeaturedReview }>) {
         <PublicImage
           alt=""
           className="size-11 shrink-0 rounded-full"
+          fallback={
+            <span className="flex size-full items-center justify-center bg-accent-soft/30 font-semibold text-accent">
+              {review.name.charAt(0).toUpperCase()}
+            </span>
+          }
           src={review.image}
         />
         <span className="font-semibold">{review.name}</span>
@@ -190,7 +189,7 @@ export function HomeDataSections() {
     "/api/categories",
     categoryArraySchema,
   );
-  const [reviews] = usePublicResource(
+  const [reviews, retryReviews] = usePublicResource(
     "/api/reviews/featured",
     reviewArraySchema,
   );
@@ -314,7 +313,7 @@ export function HomeDataSections() {
               buttonVariants({ variant: "secondary" }),
               "mt-6 bg-on-dark text-surface-dark hover:bg-on-dark/90",
             )}
-            href="/register"
+            href="/contact?topic=partner"
           >
             Become a Catering Partner
             <ArrowRight aria-hidden="true" className="size-4" />
@@ -322,7 +321,6 @@ export function HomeDataSections() {
         </MotionCard>
       </RevealSection>
 
-      {reviews.data?.length ? (
         <RevealSection className="bg-card/50">
           <div className="mx-auto w-full max-w-[1200px] px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
             <SectionHeading
@@ -330,14 +328,26 @@ export function HomeDataSections() {
               eyebrow="Customer stories"
               title="From our community"
             />
-            <div className="mt-8 grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {reviews.data.map((review) => (
-                <ReviewCard key={review.id} review={review} />
-              ))}
+            <div className="mt-8">
+              {reviews.loading ? (
+                <CardGridSkeleton count={3} />
+              ) : reviews.error ? (
+                <ErrorState description={reviews.error} onRetry={retryReviews} />
+              ) : reviews.data?.length ? (
+                <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
+                  {reviews.data.map((review) => (
+                    <ReviewCard key={review.id} review={review} />
+                  ))}
+                </div>
+              ) : (
+                <p className="rounded-card border border-dashed border-border-strong bg-card px-6 py-10 text-center text-muted-foreground">
+                  Reviews appear here after customers complete an event. Book
+                  your first gathering and be the one to start.
+                </p>
+              )}
             </div>
           </div>
         </RevealSection>
-      ) : null}
     </>
   );
 }

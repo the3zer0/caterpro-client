@@ -44,19 +44,19 @@ export function HeroExperience() {
             <Sparkles aria-hidden="true" className="size-4" /> Made for gathering
           </p>
           <h1 data-hero-title className="font-display text-[clamp(3.1rem,7vw,6.5rem)] leading-[0.94] tracking-[-0.055em] text-[#2b1710]">
-            <span className="block overflow-hidden pb-1"><span className="hero-line block">A table</span></span>
-            <span className="block overflow-hidden pb-1"><span className="hero-line block">worth</span></span>
-            <span className="block overflow-hidden pb-1 text-[#a33b2d]"><span className="hero-line block italic">gathering</span></span>
-            <span className="block overflow-hidden pb-1"><span className="hero-line block">around.</span></span>
+            <span className="-mb-[0.14em] block overflow-hidden pb-[0.2em]"><span className="hero-line block">A table</span></span>
+            <span className="-mb-[0.14em] block overflow-hidden pb-[0.2em]"><span className="hero-line block">worth</span></span>
+            <span className="-mb-[0.14em] block overflow-hidden pb-[0.2em] text-[#a33b2d]"><span className="hero-line block italic">gathering</span></span>
+            <span className="-mb-[0.14em] block overflow-hidden pb-[0.2em]"><span className="hero-line block">around.</span></span>
           </h1>
           <p data-hero-copy className="mt-7 max-w-[43ch] text-lg leading-relaxed text-[#6b5b53] sm:text-xl">
             Thoughtful menus, trusted local caterers, and a little more room to enjoy the people you brought together.
           </p>
           <div data-hero-actions className="mt-8 flex flex-wrap items-center gap-3">
             <Link className={cn(buttonVariants({ size: "lg" }), "rounded-full px-6 shadow-[0_10px_25px_-14px_#7a241d]")} href="/packages">
-              Explore the table <ArrowRight aria-hidden="true" className="size-4" />
+              Explore Catering Services <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
-            <Link className={cn(buttonVariants({ variant: "outline", size: "lg" }), "rounded-full border-[#ad9a87] px-6")} href="/register">Join as a caterer</Link>
+            <Link className={cn(buttonVariants({ variant: "outline", size: "lg" }), "rounded-full border-[#ad9a87] px-6")} href="/contact?topic=partner">Become a Catering Partner</Link>
           </div>
           <div className="mt-9 flex items-center gap-3 text-sm text-[#6b5b53]">
             <span className="grid size-9 place-items-center rounded-full bg-white/75 text-[#39734a]"><Sprout aria-hidden="true" className="size-4" /></span>

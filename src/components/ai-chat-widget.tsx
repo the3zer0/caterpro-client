@@ -170,7 +170,7 @@ export function AiChatWidget() {
         }
       >
         <MessageCircle aria-hidden="true" className="size-5" />
-        Ask CaterPro
+        <span className="hidden sm:inline">Ask CaterPro</span>
       </DialogTrigger>
       <DialogContent className="flex h-[min(82dvh,44rem)] max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-lg">
         <motion.div

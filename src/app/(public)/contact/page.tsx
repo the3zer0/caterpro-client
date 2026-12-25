@@ -1,9 +1,23 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { Mail, Phone } from "lucide-react";
 import { ContactForm } from "@/components/contact-form";
 import { RevealSection } from "@/components/ui-kit/motion-primitives";
 
-export default function ContactPage() {
+type ContactPageProps = Readonly<{
+  searchParams: Promise<{ topic?: string | string[] }>;
+}>;
+
+async function ContactFormForTopic({ searchParams }: ContactPageProps) {
+  const { topic } = await searchParams;
+  return (
+    <ContactForm
+      defaultSubject={topic === "partner" ? "Become a catering partner" : ""}
+    />
+  );
+}
+
+export default function ContactPage({ searchParams }: ContactPageProps) {
   const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim();
   const phone = process.env.NEXT_PUBLIC_CONTACT_PHONE?.trim();
 
@@ -48,13 +62,16 @@ export default function ContactPage() {
           <p className="mt-8 border-t border-white/15 pt-5 text-sm text-[#c9b8ac]">
             Are you a catering business?{" "}
             <Link className="text-[#e9c46a] underline underline-offset-4" href="/register">
-              Create a partner account
-            </Link>{" "}
-            to get started.
+              Create an account
+            </Link>
+            , then send us a message with your business name. An administrator
+            will activate your partner workspace.
           </p>
         </aside>
         <div className="rounded-[24px] border border-[#decdb8] bg-[#fffaf3] p-1.5 shadow-[0_20px_60px_-40px_#442418] sm:p-2">
-          <ContactForm recipient={email ?? ""} />
+          <Suspense fallback={<ContactForm />}>
+            <ContactFormForTopic searchParams={searchParams} />
+          </Suspense>
         </div>
       </div>
       </RevealSection>

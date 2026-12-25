@@ -151,7 +151,6 @@ export function PackagesBrowser() {
       categoriesLoading={
         categoryResource.completedAttempt !== categoryAttempt
       }
-      key={rawSearch}
       onRetryCategories={retryCategories}
       rawSearch={rawSearch}
     />
@@ -182,17 +181,35 @@ function PackagesBrowserContent({
     sortSchema.safeParse(initialUrl.get("sort")).data ?? "newest",
   );
   const [filterError, setFilterError] = useState<string | null>(null);
+  const [syncedSearch, setSyncedSearch] = useState(rawSearch);
+  const [submittedTerm, setSubmittedTerm] = useState(initialUrl.get("q") ?? "");
+
+  // Follow the URL when it changes through links or the back button. Keep the
+  // text the visitor is still typing when the change came from this search box.
+  if (syncedSearch !== rawSearch) {
+    setSyncedSearch(rawSearch);
+    setCategory(initialUrl.get("category") ?? "");
+    setMinPrice(initialUrl.get("minPrice") ?? "");
+    setMaxPrice(initialUrl.get("maxPrice") ?? "");
+    setSort(sortSchema.safeParse(initialUrl.get("sort")).data ?? "newest");
+    const urlTerm = initialUrl.get("q") ?? "";
+    if (urlTerm !== submittedTerm) {
+      setSearchTerm(urlTerm);
+      setSubmittedTerm(urlTerm);
+    }
+  }
   const [catalogResource, setCatalogResource] = useState<{
     data: PublicPackageList | null;
     error: string | null;
-    completedAttempt: number;
-  }>({ data: null, error: null, completedAttempt: -1 });
+    requestKey: string;
+  }>({ data: null, error: null, requestKey: "" });
   const [catalogAttempt, setCatalogAttempt] = useState(0);
 
   const apiQuery = useMemo(
     () => makeApiQuery(new URLSearchParams(rawSearch)),
     [rawSearch],
   );
+  const catalogKey = `${apiQuery}\u0000${catalogAttempt}`;
 
   const replaceQuery = useCallback(
     (params: URLSearchParams) => {
@@ -218,6 +235,7 @@ function PackagesBrowserContent({
         current.delete("q");
       }
       current.delete("page");
+      setSubmittedTerm(normalizedTerm);
       replaceQuery(current);
     }, 350);
 
@@ -235,7 +253,7 @@ function PackagesBrowserContent({
         setCatalogResource({
           data,
           error: null,
-          completedAttempt: catalogAttempt,
+          requestKey: catalogKey,
         }),
       )
       .catch((error: unknown) => {
@@ -244,7 +262,7 @@ function PackagesBrowserContent({
         }
         setCatalogResource({
           data: null,
-          completedAttempt: catalogAttempt,
+          requestKey: catalogKey,
           error:
             error instanceof Error
               ? error.message
@@ -253,11 +271,11 @@ function PackagesBrowserContent({
       });
 
     return () => controller.abort();
-  }, [apiQuery, catalogAttempt]);
+  }, [apiQuery, catalogKey]);
 
   const catalog: CatalogState = {
     ...catalogResource,
-    loading: catalogResource.completedAttempt !== catalogAttempt,
+    loading: catalogResource.requestKey !== catalogKey,
   };
 
   function applyFilters(event: FormEvent<HTMLFormElement>) {
@@ -277,6 +295,7 @@ function PackagesBrowserContent({
     setFilterError(null);
     const next = new URLSearchParams(rawSearch);
     const term = searchTerm.trim();
+    setSubmittedTerm(term);
     if (term) next.set("q", term);
     else next.delete("q");
     if (result.data.category) next.set("category", result.data.category);
@@ -293,6 +312,7 @@ function PackagesBrowserContent({
 
   function clearFilters() {
     setSearchTerm("");
+    setSubmittedTerm("");
     setCategory("");
     setMinPrice("");
     setMaxPrice("");
@@ -326,8 +346,8 @@ function PackagesBrowserContent({
         className="rounded-card border border-border bg-card p-4 sm:p-6"
         onSubmit={applyFilters}
       >
-        <div className="grid gap-4 lg:grid-cols-[minmax(14rem,1.3fr)_repeat(4,minmax(8rem,1fr))_auto] lg:items-end">
-          <div className="lg:col-span-2">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(14rem,2fr)_repeat(4,minmax(8rem,1fr))] lg:items-end">
+          <div className="sm:col-span-2 lg:col-span-1">
             <Label htmlFor="package-search">Search packages</Label>
             <div className="relative mt-1">
               <Search
@@ -340,7 +360,7 @@ function PackagesBrowserContent({
                 id="package-search"
                 maxLength={100}
                 onChange={(event) => setSearchTerm(event.target.value)}
-                placeholder="Try a menu or event style"
+                placeholder="Search by package name"
                 type="search"
                 value={searchTerm}
               />
@@ -391,14 +411,20 @@ function PackagesBrowserContent({
               value={maxPrice}
             />
           </div>
-          <div className="lg:col-span-2 lg:justify-self-end">
+          <div className="sm:col-span-2 lg:col-span-1">
             <Label htmlFor="package-sort">Sort by</Label>
             <select
               className="mt-1 h-11 w-full rounded-control border border-input bg-card px-3 text-sm"
               id="package-sort"
               onChange={(event) => {
                 const result = sortSchema.safeParse(event.target.value);
-                if (result.success) setSort(result.data);
+                if (!result.success) return;
+                setSort(result.data);
+                const next = new URLSearchParams(rawSearch);
+                if (result.data === "newest") next.delete("sort");
+                else next.set("sort", result.data);
+                next.delete("page");
+                replaceQuery(next);
               }}
               value={sort}
             >

@@ -25,6 +25,11 @@ export function PackageCard({
         />
       </Link>
       <div className="flex flex-1 flex-col p-5">
+        {item.categoryName ? (
+          <p className="mb-2 text-xs font-semibold tracking-[0.12em] text-accent uppercase">
+            {item.categoryName}
+          </p>
+        ) : null}
         <h3 className="font-display text-xl leading-snug font-semibold">
           {item.name}
         </h3>
@@ -45,7 +50,7 @@ export function PackageCard({
           )}
           href={`/packages/${encodeURIComponent(item.id)}`}
         >
-          View package
+          View Details
           <ArrowRight aria-hidden="true" className="size-4" />
         </Link>
       </div>

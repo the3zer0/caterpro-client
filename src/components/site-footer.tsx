@@ -1,21 +1,45 @@
 import Link from "next/link";
 import {
   BriefcaseBusiness,
-  Camera,
-  UsersRound,
 } from "lucide-react";
 import { BrandLink } from "@/components/brand-link";
 import { CopyrightYear } from "@/components/copyright-year";
 import { FooterNewsletter } from "@/components/footer-newsletter";
 
+function InstagramMark() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="size-5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      viewBox="0 0 24 24"
+    >
+      <rect height="17" rx="5" width="17" x="3.5" y="3.5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.7" cy="6.5" fill="currentColor" r="1" stroke="none" />
+    </svg>
+  );
+}
+
+function FacebookMark() {
+  return (
+    <svg aria-hidden="true" className="size-5" viewBox="0 0 24 24">
+      <path
+        d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V10H7.3v3h2.8v8h3.4Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
 function XMark() {
   return (
-    <svg aria-hidden="true" className="size-5" fill="none" viewBox="0 0 24 24">
+    <svg aria-hidden="true" className="size-5" viewBox="0 0 24 24">
       <path
-        d="M5 4l14 16M19 4 5 20"
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeWidth="2"
+        d="M18.901 1.153h3.68L14.54 10.56 24 22.847h-7.406l-5.8-7.584-6.636 7.584H.476l8.6-9.757L0 1.153h7.594l5.243 6.932zm-1.291 19.534h2.039L6.486 3.2H4.298z"
+        fill="currentColor"
       />
     </svg>
   );
@@ -38,22 +62,29 @@ export function SiteFooter() {
   const socialLinks = [
     {
       label: "Instagram",
-      href: externalHref(process.env.NEXT_PUBLIC_INSTAGRAM_URL),
-      icon: <Camera aria-hidden="true" className="size-5" />,
+      href:
+        externalHref(process.env.NEXT_PUBLIC_INSTAGRAM_URL) ??
+        "https://www.instagram.com/",
+      icon: <InstagramMark />,
     },
     {
       label: "Facebook",
-      href: externalHref(process.env.NEXT_PUBLIC_FACEBOOK_URL),
-      icon: <UsersRound aria-hidden="true" className="size-5" />,
+      href:
+        externalHref(process.env.NEXT_PUBLIC_FACEBOOK_URL) ??
+        "https://www.facebook.com/",
+      icon: <FacebookMark />,
     },
     {
       label: "LinkedIn",
-      href: externalHref(process.env.NEXT_PUBLIC_LINKEDIN_URL),
+      href:
+        externalHref(process.env.NEXT_PUBLIC_LINKEDIN_URL) ??
+        "https://www.linkedin.com/",
       icon: <BriefcaseBusiness aria-hidden="true" className="size-5" />,
     },
     {
       label: "X",
-      href: externalHref(process.env.NEXT_PUBLIC_X_URL),
+      href:
+        externalHref(process.env.NEXT_PUBLIC_X_URL) ?? "https://x.com/",
       icon: <XMark />,
     },
   ];
@@ -68,29 +99,18 @@ export function SiteFooter() {
             together around the table.
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
-            {socialLinks.map((social) =>
-              social.href ? (
-                <a
-                  aria-label={`CaterPro on ${social.label}`}
-                  className="inline-flex size-11 items-center justify-center rounded-control text-on-dark-muted transition-colors hover:bg-on-dark/10 hover:text-on-dark focus-visible:outline-none"
-                  href={social.href}
-                  key={social.label}
-                  rel="noreferrer"
-                  target="_blank"
-                >
-                  {social.icon}
-                </a>
-              ) : (
-                <span
-                  aria-label={`${social.label} profile not configured`}
-                  className="inline-flex size-11 items-center justify-center rounded-control text-on-dark-muted"
-                  key={social.label}
-                  role="img"
-                >
-                  {social.icon}
-                </span>
-              ),
-            )}
+            {socialLinks.map((social) => (
+              <a
+                aria-label={`CaterPro on ${social.label}`}
+                className="inline-flex size-11 items-center justify-center rounded-control text-on-dark-muted transition-colors hover:bg-on-dark/10 hover:text-on-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+                href={social.href}
+                key={social.label}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                {social.icon}
+              </a>
+            ))}
           </div>
         </div>
 
@@ -131,7 +151,7 @@ export function SiteFooter() {
             ) : null}
             {!contactEmail && !contactPhone ? (
               <p className="py-2 text-sm">
-                Contact details will be published here.
+                Send us a message and we’ll reply by email.
               </p>
             ) : null}
             <Link

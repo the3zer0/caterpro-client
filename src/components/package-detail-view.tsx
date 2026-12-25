@@ -14,6 +14,7 @@ import { PublicImage } from "@/components/public-image";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { PriceTag } from "@/components/ui-kit/price-tag";
 import { StatusBadge } from "@/components/ui-kit/status-badge";
+import { PackageReviews } from "@/components/package-reviews";
 import { BookingRequestDialog } from "@/components/booking-request-dialog";
 import { authClient } from "@/lib/auth-client";
 import { foodCategories, type PublicPackageDetails } from "@/lib/package-types";
@@ -325,6 +326,7 @@ export function PackageDetailView({
           </p>
         </section>
       ) : null}
+      <PackageReviews packageId={item.id} />
       <BookingRequestDialog
         item={item}
         onOpenChange={setBookingOpen}

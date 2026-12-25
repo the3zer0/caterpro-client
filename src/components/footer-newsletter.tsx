@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "@/components/ui-kit/motion-toast";
 import { z } from "zod";
+import { ApiError, apiFetch } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -25,11 +26,21 @@ export function FooterNewsletter() {
     defaultValues: { email: "" },
   });
 
-  function onSubmit() {
-    toast.info(
-      "Thanks for your interest. Newsletter sign-up is not connected yet.",
-    );
-    reset();
+  async function onSubmit(values: NewsletterValues) {
+    try {
+      await apiFetch("/api/public/newsletter", {
+        method: "POST",
+        body: JSON.stringify(values),
+      });
+      toast.success("You’re subscribed to CaterPro updates.");
+      reset();
+    } catch (error) {
+      toast.error(
+        error instanceof ApiError
+          ? error.message
+          : "You could not be subscribed. Please try again.",
+      );
+    }
   }
 
   return (
@@ -55,7 +66,7 @@ export function FooterNewsletter() {
           {...register("email")}
         />
         <Button className="shrink-0" disabled={isSubmitting} type="submit">
-          Subscribe
+          {isSubmitting ? "Subscribing…" : "Subscribe"}
         </Button>
       </div>
       {errors.email ? (

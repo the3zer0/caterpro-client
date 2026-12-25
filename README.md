@@ -4,12 +4,22 @@
 requesting bookings, managing role-based dashboards, and paying for completed
 events.
 
-**Live URL:** https://caterpro-client-mdayatmahmud101-4703.vercel.app
+**Live URL:** https://caterpro-client-two.vercel.app
+
+**Server API:** https://caterpro-server-zeta.vercel.app
 
 ## Features
 
-- Public catalog, package details, booking requests, About and Contact pages.
-- Customer, catering-manager, and admin workspaces with role-specific routes.
+- Public catalog with name search, category and price filters, sorting, and
+  pagination handled by the server, plus full menus and customer reviews on
+  each package page.
+- Contact form and newsletter sign-up stored through the API.
+- Customer workspace: explore packages, request bookings, follow their status,
+  pay after the event, review the service, and report an issue.
+- Manager workspace: package and menu management, booking requests with customer
+  details, event progress, and payment history.
+- Admin workspace: users, managers, categories, packages, bookings, reported
+  issues, suspicious-booking cancellation, transactions, and analytics.
 - BetterAuth email/password and Google sign-in, with MongoDB-backed sessions
   and short-lived JWTs for the Express API.
 - SSLCommerz payment-result pages and payment history.

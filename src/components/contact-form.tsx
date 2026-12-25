@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "@/components/ui-kit/motion-toast";
 import { z } from "zod";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { ApiError, apiFetch } from "@/lib/api";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -21,42 +21,34 @@ const contactSchema = z
 
 type ContactValues = z.infer<typeof contactSchema>;
 
-const recipientSchema = z.string().trim().email();
-
 export function ContactForm({
-  recipient,
-}: Readonly<{ recipient: string }>) {
-  const [emailDraftHref, setEmailDraftHref] = useState<string | null>(null);
-  const parsedRecipient = recipientSchema.safeParse(recipient);
-  const recipientEmail = parsedRecipient.success ? parsedRecipient.data : null;
+  defaultSubject = "",
+}: Readonly<{ defaultSubject?: string }>) {
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm<ContactValues>({
     resolver: zodResolver(contactSchema),
-    defaultValues: { name: "", email: "", subject: "", message: "" },
+    defaultValues: { name: "", email: "", subject: defaultSubject, message: "" },
   });
 
-  function onSubmit(values: ContactValues) {
-    if (!recipientEmail) {
-      toast.error("CaterPro’s contact email is not configured yet.");
-      return;
+  async function onSubmit(values: ContactValues) {
+    try {
+      await apiFetch("/api/public/contact", {
+        method: "POST",
+        body: JSON.stringify(values),
+      });
+      toast.success("Message sent. We’ll get back to you soon.");
+      reset({ name: "", email: "", subject: "", message: "" });
+    } catch (error) {
+      toast.error(
+        error instanceof ApiError
+          ? error.message
+          : "Your message could not be sent. Please try again.",
+      );
     }
-
-    const body = [
-      "Hello CaterPro team,",
-      "",
-      values.message,
-      "",
-      `Name: ${values.name}`,
-      `Email: ${values.email}`,
-    ].join("\n");
-
-    setEmailDraftHref(
-      `mailto:${recipientEmail}?subject=${encodeURIComponent(`[CaterPro] ${values.subject}`)}&body=${encodeURIComponent(body)}`,
-    );
-    toast.info("Your email draft is ready. Review it and send it from your email app.");
   }
 
   return (
@@ -64,13 +56,10 @@ export function ContactForm({
       className="rounded-card border border-border bg-card p-6 sm:p-8"
       noValidate
       onSubmit={handleSubmit(onSubmit)}
-      onChange={() => setEmailDraftHref(null)}
     >
       <h2 className="font-display text-2xl font-semibold">Send us a message</h2>
       <p className="mt-2 text-sm text-muted-foreground">
-        {recipientEmail
-          ? "We’ll prepare an email for you to review and send from your email app."
-          : "Email messaging is unavailable until CaterPro’s contact email is configured."}
+        Your message goes straight to the CaterPro team. We reply by email.
       </p>
       <div className="mt-6 grid gap-5 sm:grid-cols-2">
         <div>
@@ -131,14 +120,9 @@ export function ContactForm({
         </div>
       </div>
       <div className="mt-6 flex flex-wrap items-center gap-3">
-        <Button disabled={isSubmitting || !recipientEmail} type="submit">
-          {isSubmitting ? "Preparing…" : "Prepare email draft"}
+        <Button disabled={isSubmitting} type="submit">
+          {isSubmitting ? "Sending…" : "Send message"}
         </Button>
-        {emailDraftHref ? (
-          <a className={buttonVariants({ variant: "outline" })} href={emailDraftHref}>
-            Open email draft
-          </a>
-        ) : null}
       </div>
     </form>
   );
