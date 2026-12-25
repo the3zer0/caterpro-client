@@ -32,6 +32,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { clearAuthToken } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 
 const navigation = [
@@ -82,6 +83,7 @@ function AuthSessionProvider({
 
     try {
       const { error } = await authClient.signOut();
+      clearAuthToken();
       if (error) {
         toast.error(error.message || "Unable to sign out.");
         return;

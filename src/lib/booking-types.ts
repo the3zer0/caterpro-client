@@ -84,6 +84,19 @@ const bookingSnapshotSchema = z
   })
   .strict();
 
+export const bookingReviewInputSchema = z
+  .object({
+    rating: z.number().int().min(1, "Choose a star rating.").max(5),
+    comment: z.string().trim().min(10, "Write at least 10 characters.").max(600),
+  })
+  .strict();
+
+export const bookingIssueInputSchema = z
+  .object({
+    message: z.string().trim().min(10, "Write at least 10 characters.").max(1000),
+  })
+  .strict();
+
 export const bookingSchema = z
   .object({
     id: z.string().min(1),
@@ -102,6 +115,34 @@ export const bookingSchema = z
     createdAt: z.string(),
     updatedAt: z.string(),
     completedAt: z.string().optional(),
+    review: z
+      .object({
+        rating: z.number().int().min(1).max(5),
+        comment: z.string(),
+        createdAt: z.string(),
+      })
+      .optional(),
+    issue: z
+      .object({
+        message: z.string(),
+        status: z.enum(["Open", "Resolved"]),
+        reportedAt: z.string(),
+        resolution: z.string().optional(),
+        resolvedAt: z.string().optional(),
+      })
+      .optional(),
+    cancellation: z
+      .object({ by: z.string(), reason: z.string(), cancelledAt: z.string() })
+      .optional(),
+    customer: z
+      .object({
+        id: z.string(),
+        name: z.string(),
+        email: z.string(),
+        phone: z.string().optional(),
+      })
+      .nullable()
+      .optional(),
   })
   .strict();
 
@@ -153,6 +194,21 @@ export type Booking = Readonly<{
   createdAt: string;
   updatedAt: string;
   completedAt?: string;
+  review?: Readonly<{ rating: number; comment: string; createdAt: string }>;
+  issue?: Readonly<{
+    message: string;
+    status: "Open" | "Resolved";
+    reportedAt: string;
+    resolution?: string;
+    resolvedAt?: string;
+  }>;
+  cancellation?: Readonly<{ by: string; reason: string; cancelledAt: string }>;
+  customer?: Readonly<{
+    id: string;
+    name: string;
+    email: string;
+    phone?: string;
+  }> | null;
 }>;
 
 export function bookingDisplayStatus(
@@ -175,7 +231,7 @@ export type BookingEnvelope = ApiEnvelope<Booking>;
 export type BookingNotification = Readonly<{
   id: string;
   title: string;
-  bookingId: string;
+  bookingId?: string;
   type: string;
   message: string;
   read: boolean;
@@ -187,7 +243,7 @@ export const bookingNotificationSchema = z
   .object({
     id: z.string().min(1),
     title: z.string(),
-    bookingId: z.string().min(1),
+    bookingId: z.string().min(1).optional(),
     type: z.string(),
     message: z.string(),
     read: z.boolean(),

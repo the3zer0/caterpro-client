@@ -38,6 +38,7 @@ import {
 } from "@/components/ui/sheet";
 import { BrandLink } from "@/components/brand-link";
 import { NotificationBell } from "@/components/notification-bell";
+import { clearAuthToken } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import type { LucideIcon } from "lucide-react";
@@ -52,7 +53,11 @@ type NavigationItem = Readonly<{
 const navigationByRole: Record<DashboardRole, readonly NavigationItem[]> = {
   customer: [
     { label: "Overview", href: "/dashboard/customer", icon: LayoutDashboard },
-    { label: "Explore packages", href: "/packages", icon: PackageOpen },
+    {
+      label: "Explore packages",
+      href: "/dashboard/customer/packages",
+      icon: PackageOpen,
+    },
     {
       label: "My bookings",
       href: "/dashboard/customer/bookings",
@@ -117,10 +122,9 @@ function roleFromPath(pathname: string): DashboardRole | null {
 }
 
 function isActivePath(pathname: string, href: string): boolean {
-  if (href === "/packages") {
-    return pathname === href || pathname.startsWith(`${href}/`);
-  }
-  return pathname === href || pathname.startsWith(`${href}/`);
+  // Overview links are the parent of every other page in the same workspace.
+  const isOverview = href.split("/").length === 3;
+  return pathname === href || (!isOverview && pathname.startsWith(`${href}/`));
 }
 
 function DashboardNavigation({
@@ -273,7 +277,7 @@ function AuthenticatedDashboardShell({
     : "Account";
 
   useEffect(() => {
-    if (role && routeRole && role !== routeRole) {
+    if (role && role !== routeRole) {
       router.replace(dashboardPathByRole[role]);
     }
   }, [role, routeRole, router]);
@@ -282,6 +286,7 @@ function AuthenticatedDashboardShell({
     setSigningOut(true);
     try {
       const { error } = await authClient.signOut();
+      clearAuthToken();
       if (error) {
         toast.error(error.message || "Unable to sign out.");
         return;
@@ -303,7 +308,7 @@ function AuthenticatedDashboardShell({
     if (!role || !search.trim()) return;
     const destination =
       role === "customer"
-        ? "/packages"
+        ? "/dashboard/customer/packages"
         : role === "manager"
           ? "/dashboard/manager/packages"
           : "/dashboard/admin/customers";

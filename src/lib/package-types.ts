@@ -32,6 +32,7 @@ export const publicPackageSchema = z
     extraInfo: z.string(),
     menuItems: z.array(menuItemSchema),
     createdAt: z.string(),
+    categoryName: z.string().optional(),
   })
   .strict();
 
@@ -72,6 +73,14 @@ export const featuredReviewSchema = z
     rating: z.number().min(1).max(5),
     comment: z.string(),
     createdAt: z.string(),
+  })
+  .strict();
+
+export const packageReviewsSchema = z
+  .object({
+    average: z.number().min(0).max(5),
+    total: z.number().int().nonnegative(),
+    items: z.array(featuredReviewSchema),
   })
   .strict();
 

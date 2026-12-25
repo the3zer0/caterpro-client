@@ -41,7 +41,13 @@ export type PackageStatus =
   | "Available"
   | "Unavailable";
 
-export type Status = BookingStatus | PaymentStatus | PackageStatus;
+export type AccountStatus = "Active" | "Inactive";
+
+export type Status =
+  | BookingStatus
+  | PaymentStatus
+  | PackageStatus
+  | AccountStatus;
 
 const statusStyles: Record<
   Status,
@@ -112,6 +118,14 @@ const statusStyles: Record<
     className: "border-success/25 bg-success/10 text-success",
   },
   Unavailable: {
+    icon: CircleSlash,
+    className: "border-warning/30 bg-warning-surface text-warning",
+  },
+  Active: {
+    icon: CircleCheck,
+    className: "border-success/25 bg-success/10 text-success",
+  },
+  Inactive: {
     icon: CircleSlash,
     className: "border-warning/30 bg-warning-surface text-warning",
   },

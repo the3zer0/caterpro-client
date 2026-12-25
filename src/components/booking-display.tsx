@@ -33,7 +33,7 @@ export function BookingStatusTimeline({
   const currentIndex = progressStatuses.indexOf(status);
 
   return (
-    <section aria-label="Booking status timeline">
+    <section aria-label="Booking status timeline" className="@container">
       <h2 className="font-display text-xl font-semibold">Booking progress</h2>
       {terminal ? (
         <div className="mt-4 rounded-control border border-border bg-muted/50 p-4">
@@ -44,7 +44,7 @@ export function BookingStatusTimeline({
           </p>
         </div>
       ) : (
-        <ol className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-5">
+        <ol className="mt-5 grid grid-cols-1 gap-3 @xl:grid-cols-5">
           {progressStatuses.map((step, index) => {
             const complete = index < currentIndex;
             const current = index === currentIndex;
@@ -52,7 +52,7 @@ export function BookingStatusTimeline({
             return (
               <li
                 aria-current={current ? "step" : undefined}
-                className="flex items-center gap-3 rounded-control border border-border bg-card p-3 sm:flex-col sm:items-start sm:justify-center sm:p-4"
+                className="flex items-center gap-3 rounded-control border border-border bg-card p-3 @xl:flex-col @xl:items-start @xl:justify-center @xl:p-4"
                 key={step}
               >
                 <span
@@ -170,7 +170,7 @@ export function BookingTotals({
           </dd>
         </div>
         <div className="flex items-baseline justify-between gap-4 border-t border-border pt-3">
-          <dt className="font-semibold">Server-confirmed total</dt>
+          <dt className="font-semibold">Total</dt>
           <dd>
             <PriceTag amount={booking.totalAmount} className="text-xl" />
           </dd>
@@ -224,26 +224,74 @@ export function BookingEventDetails({
   );
 }
 
+export function PaymentBadge({
+  booking,
+}: Readonly<{ booking: Pick<Booking, "status" | "paymentStatus"> }>) {
+  return (
+    <StatusBadge
+      status={
+        booking.status === "Completed" && booking.paymentStatus === "Unpaid"
+          ? "Awaiting Payment"
+          : booking.paymentStatus
+      }
+    />
+  );
+}
+
+export function BookingCustomerInfo({
+  customer,
+}: Readonly<{ customer: Booking["customer"] }>) {
+  return (
+    <section className="rounded-card border border-border bg-card p-5 sm:p-6">
+      <h2 className="font-display text-xl font-semibold">Customer</h2>
+      {customer ? (
+        <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
+          <div>
+            <dt className="text-muted-foreground">Name</dt>
+            <dd className="mt-1 font-medium">{customer.name || "Not provided"}</dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">Phone</dt>
+            <dd className="mt-1 font-medium">{customer.phone || "Not provided"}</dd>
+          </div>
+          <div className="sm:col-span-2">
+            <dt className="text-muted-foreground">Email</dt>
+            <dd className="mt-1 break-all font-medium">
+              <a className="text-primary underline" href={`mailto:${customer.email}`}>
+                {customer.email}
+              </a>
+            </dd>
+          </div>
+        </dl>
+      ) : (
+        <p className="mt-2 text-sm text-muted-foreground">
+          Customer information is unavailable.
+        </p>
+      )}
+    </section>
+  );
+}
+
 export function BookingPaymentStatus({
   booking,
 }: Readonly<{
   booking: Pick<Booking, "status" | "paymentStatus">;
 }>) {
-  const status =
-    booking.status === "Completed" && booking.paymentStatus === "Unpaid"
-      ? "Awaiting Payment"
-      : booking.paymentStatus;
-
   return (
     <section className="rounded-card border border-border bg-card p-5 sm:p-6">
       <h2 className="font-display text-xl font-semibold">Payment</h2>
       <p className="mt-3 text-sm text-muted-foreground">
-        Payment is available after the event is marked complete.
+        {booking.paymentStatus === "Paid"
+          ? "This booking is paid in full."
+          : booking.status === "Completed"
+            ? "The event is complete, so the full amount is now due."
+            : booking.status === "Cancelled" || booking.status === "Rejected"
+              ? "No payment is due for this booking."
+              : "Payment is available after the event is marked complete."}
       </p>
-      <StatusBadge
-        className="mt-3"
-        status={status}
-      />
+      <div className="mt-3">
+        <PaymentBadge booking={booking} />
+      </div>
     </section>
   );
 }

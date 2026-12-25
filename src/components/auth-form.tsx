@@ -9,6 +9,7 @@ import { toast } from "@/components/ui-kit/motion-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { clearAuthToken } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 
 const emailSchema = z.string().trim().email("Enter a valid email address.");
@@ -52,6 +53,29 @@ function sessionRole(user: unknown) {
   return typeof user === "object" && user !== null && "role" in user
     ? user.role
     : undefined;
+}
+
+function GoogleMark() {
+  return (
+    <svg aria-hidden="true" className="size-5" viewBox="0 0 24 24">
+      <path
+        d="M23.49 12.27c0-.79-.07-1.55-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.88c2.27-2.09 3.57-5.17 3.57-8.64Z"
+        fill="#4285F4"
+      />
+      <path
+        d="M12 24c3.24 0 5.96-1.08 7.95-2.93l-3.88-3c-1.08.72-2.46 1.15-4.07 1.15-3.13 0-5.79-2.11-6.74-4.95H1.25v3.09A12 12 0 0 0 12 24Z"
+        fill="#34A853"
+      />
+      <path
+        d="M5.26 14.27a7.2 7.2 0 0 1 0-4.54V6.64H1.25a12 12 0 0 0 0 10.72l4.01-3.09Z"
+        fill="#FBBC05"
+      />
+      <path
+        d="M12 4.78c1.76 0 3.34.6 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.25 6.64l4.01 3.09C6.21 6.89 8.87 4.78 12 4.78Z"
+        fill="#EA4335"
+      />
+    </svg>
+  );
 }
 
 function safeCallbackURL(callbackURL: string | undefined, fallback: string) {
@@ -99,6 +123,7 @@ function GoogleSignIn({
       type="button"
       variant="outline"
     >
+      <GoogleMark />
       Continue with Google
     </Button>
   );
@@ -138,6 +163,7 @@ function LoginForm({ callbackURL }: Readonly<{ callbackURL?: string }>) {
         return;
       }
 
+      clearAuthToken();
       const { data: session } = await authClient.getSession();
       toast.success("You’re signed in.");
       router.replace(
@@ -222,6 +248,7 @@ function RegisterForm({ callbackURL }: Readonly<{ callbackURL?: string }>) {
         return;
       }
 
+      clearAuthToken();
       toast.success("Your customer account is ready.");
       router.replace(callback);
       router.refresh();

@@ -26,8 +26,64 @@ export class ApiError extends Error {
   }
 }
 
+// These endpoints never need an identity, so skip the session round trips.
+const publicPathPattern = /^\/?api\/(?:packages|categories|reviews|public)(?:[/?]|$)/;
+const tokenLifetimeMs = 60_000;
+let cachedToken: { value: string; expiresAt: number } | null = null;
+let pendingToken: Promise<string | null> | null = null;
+
+/** Call whenever the signed-in account may have changed. */
+export function clearAuthToken() {
+  cachedToken = null;
+  pendingToken = null;
+}
+
+if (typeof window !== "undefined") {
+  // Another tab may have signed in as someone else.
+  window.addEventListener("focus", clearAuthToken);
+}
+
+/** Reuses one short-lived token for requests that a page sends together. */
 async function getBearerToken(): Promise<string | null> {
+  if (typeof window === "undefined") return requestBearerToken();
+  if (cachedToken && cachedToken.expiresAt > Date.now()) {
+    return cachedToken.value;
+  }
+  if (!pendingToken) {
+    const request: Promise<string | null> = requestBearerToken()
+      .then((token) => {
+        if (pendingToken === request && token) {
+          cachedToken = { value: token, expiresAt: Date.now() + tokenLifetimeMs };
+        }
+        return token;
+      })
+      .finally(() => {
+        if (pendingToken === request) pendingToken = null;
+      });
+    pendingToken = request;
+  }
+  return pendingToken;
+}
+
+async function requestBearerToken(): Promise<string | null> {
   if (!process.env.NEXT_PUBLIC_APP_URL?.trim()) {
+    return null;
+  }
+
+  const sessionResult = await authClient.$fetch<{
+    session: unknown;
+    user: unknown;
+  } | null>("/get-session", { method: "GET" });
+  if (sessionResult.error) {
+    if (sessionResult.error.status === 401 || sessionResult.error.status === 403) {
+      return null;
+    }
+    throw new ApiError(
+      sessionResult.error.status,
+      sessionResult.error.message || "Unable to retrieve the current session.",
+    );
+  }
+  if (!sessionResult.data?.session) {
     return null;
   }
 
@@ -84,15 +140,15 @@ export async function apiFetch<T>(
   init: RequestInit = {},
 ): Promise<T> {
   const configuredApiUrl = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, "");
+  if (!configuredApiUrl) {
+    throw new ApiError(0, "NEXT_PUBLIC_API_URL is not configured.");
+  }
+
   const apiUrl = typeof window === "undefined"
     ? configuredApiUrl
     : window.location.origin;
 
-  if (!apiUrl) {
-    throw new ApiError(0, "NEXT_PUBLIC_API_URL is not configured.");
-  }
-
-  const token = await getBearerToken();
+  const token = publicPathPattern.test(path) ? null : await getBearerToken();
   const headers = new Headers(init.headers);
   headers.set("Accept", "application/json");
 
@@ -127,6 +183,7 @@ export async function apiFetch<T>(
   }
 
   if (!response.ok) {
+    if (response.status === 401) clearAuthToken();
     throw await readErrorPayload(response);
   }
 

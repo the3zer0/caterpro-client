@@ -2,7 +2,16 @@ import { z } from "zod";
 import { bookingSchema } from "@/lib/booking-types";
 import type { ApiEnvelope } from "@/lib/package-types";
 
-export const paymentStatusSchema = z.enum(["Pending", "Paid", "Failed"]);
+export const paymentStatusSchema = z.enum([
+  "Pending",
+  "Paid",
+  "Failed",
+  "Refunded",
+]);
+
+const personSchema = z
+  .object({ name: z.string(), email: z.string() })
+  .nullable();
 
 export const paymentTransactionSchema = z
   .object({
@@ -16,6 +25,8 @@ export const paymentTransactionSchema = z
     createdAt: z.string(),
     updatedAt: z.string(),
     paidAt: z.string().optional(),
+    customer: personSchema.optional(),
+    manager: personSchema.optional(),
   })
   .strict();
 
@@ -63,8 +74,8 @@ export const awaitingBookingPageSchema = z
 export const transactionDetailsSchema = paymentTransactionSchema
   .extend({
     booking: bookingSchema.nullable(),
-    customer: z.object({ name: z.string(), email: z.string() }).nullable(),
-    manager: z.object({ name: z.string(), email: z.string() }).nullable(),
+    customer: personSchema,
+    manager: personSchema,
   })
   .strict();
 
