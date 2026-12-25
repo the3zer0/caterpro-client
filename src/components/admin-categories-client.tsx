@@ -44,26 +44,20 @@ function CategoryForm({
   onClose: () => void;
   onSaved: () => void;
 }>) {
-  const [values, setValues] = useState(blankCategory);
+  // The parent remounts this form for every open, so props seed the fields.
+  const [values, setValues] = useState(
+    category
+      ? {
+          name: category.name,
+          slug: category.slug,
+          description: category.description,
+          image: category.image ?? "",
+          icon: category.icon ?? "",
+        }
+      : blankCategory,
+  );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
-
-  function openChange(nextOpen: boolean) {
-    if (nextOpen) {
-      setValues(category
-        ? {
-            name: category.name,
-            slug: category.slug,
-            description: category.description,
-            image: category.image ?? "",
-            icon: category.icon ?? "",
-          }
-        : blankCategory);
-      setErrors({});
-    } else {
-      onClose();
-    }
-  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -100,7 +94,7 @@ function CategoryForm({
   }
 
   return (
-    <Dialog open={open} onOpenChange={openChange}>
+    <Dialog open={open} onOpenChange={(nextOpen) => { if (!nextOpen) onClose(); }}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <DialogTitle className="font-display text-xl">{category ? "Edit category" : "Add category"}</DialogTitle>
@@ -147,15 +141,21 @@ function CategoryForm({
 export function AdminCategoriesClient() {
   const [page, setPage] = useState(1);
   const [formOpen, setFormOpen] = useState(false);
+  const [formKey, setFormKey] = useState(0);
   const [editing, setEditing] = useState<AdminCategory | null>(null);
   const [deleting, setDeleting] = useState<AdminCategory | null>(null);
   const [deletePending, setDeletePending] = useState(false);
   const endpoint = `/api/admin/categories?page=${page}&limit=20`;
   const resource = useApiResource(endpoint, adminCategoryPageSchema);
 
-  function startCreate() {
-    setEditing(null);
+  function openForm(category: AdminCategory | null) {
+    setEditing(category);
+    setFormKey((value) => value + 1);
     setFormOpen(true);
+  }
+
+  function startCreate() {
+    openForm(null);
   }
 
   async function deleteCategory() {
@@ -210,7 +210,7 @@ export function AdminCategoriesClient() {
                         <td className="max-w-sm px-4 py-3 text-muted-foreground">{category.description || "—"}</td>
                         <td className="px-4 py-3">
                           <div className="flex justify-end gap-2">
-                            <Button onClick={() => { setEditing(category); setFormOpen(true); }} size="sm" variant="outline"><Pencil aria-hidden="true" className="size-4" />Edit</Button>
+                            <Button onClick={() => openForm(category)} size="sm" variant="outline"><Pencil aria-hidden="true" className="size-4" />Edit</Button>
                             <Button onClick={() => setDeleting(category)} size="sm" variant="destructive"><Trash2 aria-hidden="true" className="size-4" />Delete</Button>
                           </div>
                         </td>
@@ -226,7 +226,7 @@ export function AdminCategoriesClient() {
                     <p className="mt-1 font-mono text-xs text-muted-foreground">{category.slug}</p>
                     <p className="mt-2 text-sm text-muted-foreground">{category.description || "No description."}</p>
                     <div className="mt-4 flex gap-2">
-                      <Button className="flex-1" onClick={() => { setEditing(category); setFormOpen(true); }} variant="outline"><Pencil aria-hidden="true" className="size-4" />Edit</Button>
+                      <Button className="flex-1" onClick={() => openForm(category)} variant="outline"><Pencil aria-hidden="true" className="size-4" />Edit</Button>
                       <Button className="flex-1" onClick={() => setDeleting(category)} variant="destructive"><Trash2 aria-hidden="true" className="size-4" />Delete</Button>
                     </div>
                   </li>
@@ -245,6 +245,7 @@ export function AdminCategoriesClient() {
       ) : null}
       <CategoryForm
         category={editing}
+        key={formKey}
         onClose={() => setFormOpen(false)}
         onSaved={resource.reload}
         open={formOpen}

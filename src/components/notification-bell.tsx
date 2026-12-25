@@ -163,8 +163,11 @@ export function NotificationBell({
               </div>
             ) : notifications.length ? (
               notifications.map((notification) => {
-                const bookingHref =
-                  role === "manager"
+                const bookingHref = !notification.bookingId
+                  ? null
+                  : role === "admin"
+                    ? `/dashboard/admin/bookings?booking=${encodeURIComponent(notification.bookingId)}`
+                    : role === "manager"
                     ? `/dashboard/manager/bookings?booking=${encodeURIComponent(notification.bookingId)}`
                     : `/dashboard/customer/bookings/${encodeURIComponent(notification.bookingId)}`;
 
@@ -178,14 +181,14 @@ export function NotificationBell({
                     key={notification.id}
                   >
                     <h3 className="font-semibold">{notification.title}</h3>
-                    <p className="text-sm leading-relaxed">
+                    <p className="break-words text-sm leading-relaxed">
                       {notification.message}
                     </p>
                     <p className="mt-2 text-xs text-muted-foreground">
                       {notificationDate(notification.createdAt)}
                     </p>
                     <div className="mt-3 flex flex-wrap items-center gap-2">
-                      <Link
+                      {bookingHref ? <Link
                         className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary underline underline-offset-4"
                         href={bookingHref}
                         onClick={() => {
@@ -194,7 +197,7 @@ export function NotificationBell({
                         }}
                       >
                         View booking
-                      </Link>
+                      </Link> : null}
                       {!notification.read ? (
                         <Button
                           disabled={readingId === notification.id}

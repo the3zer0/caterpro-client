@@ -48,6 +48,8 @@ function TransactionTable({
   bookingHref?: (transaction: PaymentTransaction) => string;
   onSelect?: (transaction: PaymentTransaction) => void;
 }>) {
+  const showCustomer = transactions.some((item) => item.customer !== undefined);
+  const showManager = showCustomer && !bookingHref;
   return (
     <>
       <div className="hidden overflow-hidden rounded-card border border-border bg-card sm:block">
@@ -56,6 +58,8 @@ function TransactionTable({
             <thead className="sticky top-0 z-10 bg-muted text-foreground">
               <tr>
                 <th className="h-12 px-4 font-semibold" scope="col">Transaction</th>
+                {showCustomer ? <th className="h-12 px-4 font-semibold" scope="col">Customer</th> : null}
+                {showManager ? <th className="h-12 px-4 font-semibold" scope="col">Manager</th> : null}
                 <th className="h-12 px-4 font-semibold" scope="col">Date</th>
                 <th className="h-12 px-4 font-semibold" scope="col">Method</th>
                 <th className="h-12 px-4 font-semibold" scope="col">Amount</th>
@@ -69,6 +73,8 @@ function TransactionTable({
                   <td className="px-4 py-3 font-medium">
                     <span className="break-all">{transaction.transactionId}</span>
                   </td>
+                  {showCustomer ? <td className="px-4 py-3">{transaction.customer?.name || "Unavailable"}</td> : null}
+                  {showManager ? <td className="px-4 py-3">{transaction.manager?.name || "Unavailable"}</td> : null}
                   <td className="px-4 py-3">{paymentDate(transaction.createdAt)}</td>
                   <td className="px-4 py-3">{transaction.method}</td>
                   <td className="px-4 py-3">
@@ -87,11 +93,7 @@ function TransactionTable({
                           <ExternalLink aria-hidden="true" className="size-4" />
                           View booking
                         </Link>
-                      ) : (
-                        <span className="font-mono text-xs text-muted-foreground">
-                          {transaction.bookingId}
-                        </span>
-                      )}
+                      ) : null}
                       {onSelect ? (
                         <Button
                           aria-label={`View transaction ${transaction.transactionId}`}
@@ -100,6 +102,7 @@ function TransactionTable({
                           variant="ghost"
                         >
                           <Eye aria-hidden="true" className="size-4" />
+                          Details
                         </Button>
                       ) : null}
                     </div>
@@ -124,6 +127,12 @@ function TransactionTable({
                 <p className="mt-1 text-xs text-muted-foreground">
                   {paymentDate(transaction.createdAt)}
                 </p>
+                {showCustomer ? (
+                  <p className="mt-2 text-sm">
+                    {transaction.customer?.name || "Unknown customer"}
+                    {showManager ? ` · ${transaction.manager?.name || "Unknown manager"}` : null}
+                  </p>
+                ) : null}
               </div>
               <StatusBadge status={transaction.status} />
             </div>
@@ -256,7 +265,7 @@ export function PaymentHistoryClient({
           {pageData ? (
             <nav aria-label="Payment history pages" className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-muted-foreground">
-                {pageData.total} transactions · Page {pageData.page} of {Math.max(pageData.totalPages, 1)}
+                {pageData.total} {pageData.total === 1 ? "transaction" : "transactions"} · Page {pageData.page} of {Math.max(pageData.totalPages, 1)}
               </p>
               <div className="flex gap-2">
                 <Button disabled={page <= 1 || loading} onClick={() => setPage((value) => value - 1)} variant="outline">Previous</Button>
@@ -294,7 +303,7 @@ function PaymentAnalytics({ role }: Readonly<{ role: "manager" | "admin" }>) {
         <div className="grid gap-4 sm:grid-cols-3">
           <article className="rounded-card border border-border bg-card p-5"><p className="text-sm text-muted-foreground">Revenue received</p><PriceTag amount={summary.data.received} className="mt-3 text-2xl" /></article>
           <article className="rounded-card border border-border bg-card p-5"><p className="text-sm text-muted-foreground">Successful transactions</p><p className="mt-3 font-display text-2xl font-semibold tabular-nums">{summary.data.successfulTransactions}</p></article>
-          <article className="rounded-card border border-warning/30 bg-warning-surface/30 p-5"><p className="text-sm text-muted-foreground">Completed awaiting payment</p><PriceTag amount={summary.data.awaitingTotal} className="mt-3 text-2xl" /><p className="mt-1 text-xs text-muted-foreground">{summary.data.awaitingCount} bookings</p></article>
+          <article className="rounded-card border border-warning/30 bg-warning-surface/30 p-5"><p className="text-sm text-muted-foreground">Completed awaiting payment</p><PriceTag amount={summary.data.awaitingTotal} className="mt-3 text-2xl" /><p className="mt-1 text-xs text-muted-foreground">{summary.data.awaitingCount} {summary.data.awaitingCount === 1 ? "booking" : "bookings"}</p></article>
         </div>
       ) : null}
       <section className="rounded-card border border-border bg-card p-5 sm:p-6">
@@ -450,11 +459,11 @@ export function AdminTransactionsClient() {
         }}
       >
         <label className="grid gap-1.5 text-sm font-medium">
-          Transaction ID
+          Search payments
           <input
             className="h-11 min-w-0 rounded-control border border-input bg-background px-3 font-normal outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
             onChange={(event) => setSearchText(event.target.value)}
-            placeholder="Search transaction ID"
+            placeholder="Transaction ID, customer name or email"
             value={searchText}
           />
         </label>
@@ -472,6 +481,7 @@ export function AdminTransactionsClient() {
             <option value="Pending">Pending</option>
             <option value="Paid">Paid</option>
             <option value="Failed">Failed</option>
+            <option value="Refunded">Refunded</option>
           </select>
         </label>
         <button

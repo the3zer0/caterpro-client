@@ -63,7 +63,7 @@ function UserDetails({ role, id, onClose }: Readonly<{
                     <p className="mt-2 text-sm">{resource.data.user.businessName}</p>
                   ) : null}
                 </div>
-                <StatusBadge status={resource.data.user.isActive ? "Available" : "Unavailable"} />
+                <StatusBadge status={resource.data.user.isActive ? "Active" : "Inactive"} />
               </div>
               <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
                 <div><dt className="text-muted-foreground">Phone</dt><dd>{resource.data.user.phone || "Not provided"}</dd></div>
@@ -127,7 +127,7 @@ function UserCard({
           <p className="mt-1 break-all text-sm text-muted-foreground">{user.email}</p>
           {user.businessName ? <p className="mt-1 text-sm">{user.businessName}</p> : null}
         </div>
-        <StatusBadge status={user.isActive ? "Available" : "Unavailable"} />
+        <StatusBadge status={user.isActive ? "Active" : "Inactive"} />
       </div>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         {onRoleChange ? (
@@ -321,7 +321,7 @@ export function AdminUsersClient({
                             </select>
                           )}
                         </td>
-                        <td className="px-4 py-3"><StatusBadge status={user.isActive ? "Available" : "Unavailable"} /></td>
+                        <td className="px-4 py-3"><StatusBadge status={user.isActive ? "Active" : "Inactive"} /></td>
                         <td className="px-4 py-3">
                           <div className="flex justify-end gap-2">
                             <Button onClick={() => setSelectedId(user.id)} size="sm" variant="outline"><Eye aria-hidden="true" className="size-4" />Details</Button>

@@ -93,7 +93,7 @@ function RevenueChart({
 }>) {
   const hasRevenue = data.some((row) => row.revenue > 0);
   return (
-    <section className="rounded-card border border-border bg-card p-5 sm:p-6">
+    <section className="min-w-0 rounded-card border border-border bg-card p-5 sm:p-6">
       <h2 className="font-display text-xl font-semibold">{title}</h2>
       {hasRevenue ? (
         <div className="mt-4 h-64" role="img" aria-label={title}>
@@ -167,7 +167,7 @@ function StatusChart({
 }>) {
   const nonEmpty = data.filter((item) => item.bookings > 0);
   return (
-    <section className="rounded-card border border-border bg-card p-5 sm:p-6">
+    <section className="min-w-0 rounded-card border border-border bg-card p-5 sm:p-6">
       <h2 className="font-display text-xl font-semibold">{title}</h2>
       {nonEmpty.length ? (
         <div className="mt-4 grid items-center gap-4 sm:grid-cols-[minmax(0,1fr)_12rem]">
@@ -238,7 +238,7 @@ function PopularPackages({
   items: readonly { packageId: string; name: string; bookings: number }[];
 }>) {
   return (
-    <section className="rounded-card border border-border bg-card p-5 sm:p-6">
+    <section className="min-w-0 rounded-card border border-border bg-card p-5 sm:p-6">
       <h2 className="font-display text-xl font-semibold">Popular packages</h2>
       {items.length ? (
         <div className="mt-4 h-64">
@@ -307,7 +307,7 @@ function BookingsPerManagerChart({
   items: readonly { managerId: string; managerName: string; bookings: number }[];
 }>) {
   return (
-    <section className="rounded-card border border-border bg-card p-5 sm:p-6">
+    <section className="min-w-0 rounded-card border border-border bg-card p-5 sm:p-6">
       <h2 className="font-display text-xl font-semibold">Bookings per manager</h2>
       {items.length ? (
         <div className="mt-4 h-64" role="img" aria-label="Bookings per manager">
@@ -388,7 +388,7 @@ function BookingTable({
         ? `/dashboard/manager/bookings?booking=${encodeURIComponent(booking.id)}`
         : `/dashboard/admin/bookings?booking=${encodeURIComponent(booking.id)}`;
   return (
-    <section className="rounded-card border border-border bg-card p-5 sm:p-6">
+    <section className="min-w-0 rounded-card border border-border bg-card p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-display text-xl font-semibold">{title}</h2>
         <Link
@@ -475,7 +475,7 @@ function AwaitingPayments({
   total: number;
 }>) {
   return (
-    <section className="rounded-card border border-warning/30 bg-warning-surface/30 p-5 sm:p-6">
+    <section className="min-w-0 rounded-card border border-warning/30 bg-warning-surface/30 p-5 sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="font-display text-xl font-semibold">Completed · awaiting payment</h2>
@@ -535,12 +535,12 @@ function CustomerOverview({ data }: Readonly<{ data: CustomerDashboardSummary }>
     { label: "Total paid", value: <PriceTag amount={data.stats.totalPaid} />, icon: CreditCard },
   ];
   return (
-    <>
+    <div className="space-y-6">
       <PageHeader
         description="A clear view of your catering plans, booking progress, and payments."
         title="Customer overview"
         actions={
-          <Link className={cn(buttonVariants())} href="/packages">
+          <Link className={cn(buttonVariants())} href="/dashboard/customer/packages">
             Explore packages
           </Link>
         }
@@ -557,13 +557,13 @@ function CustomerOverview({ data }: Readonly<{ data: CustomerDashboardSummary }>
       <BookingTable bookings={data.recentBookings} role="customer" title="Recent bookings" />
       {data.recentBookings.length === 0 ? (
         <EmptyState
-          action={{ label: "Explore catering services", href: "/packages" }}
+          action={{ label: "Explore catering services", href: "/dashboard/customer/packages" }}
           description="Your booking requests and payment history will appear here."
           icon={PackageOpen}
           title="Start planning an event"
         />
       ) : null}
-    </>
+    </div>
   );
 }
 
@@ -582,7 +582,7 @@ function ManagerOverview({ data }: Readonly<{ data: ManagerDashboardSummary }>) 
     {
       label: "Awaiting payment",
       value: <PriceTag amount={data.stats.awaitingPaymentTotal} />,
-      note: `${statsNumber(data.stats.completedAwaitingPayment)} completed bookings`,
+      note: `${statsNumber(data.stats.completedAwaitingPayment)} completed ${data.stats.completedAwaitingPayment === 1 ? "booking" : "bookings"}`,
       icon: CreditCard,
     },
     {
@@ -592,7 +592,7 @@ function ManagerOverview({ data }: Readonly<{ data: ManagerDashboardSummary }>) 
     },
   ];
   return (
-    <>
+    <div className="space-y-6">
       <PageHeader
         description="Monitor your packages, bookings, event delivery, and verified revenue."
         title="Manager overview"
@@ -621,7 +621,7 @@ function ManagerOverview({ data }: Readonly<{ data: ManagerDashboardSummary }>) 
         role="manager"
         total={data.stats.awaitingPaymentTotal}
       />
-    </>
+    </div>
   );
 }
 
@@ -636,7 +636,7 @@ function AdminOverview({ data }: Readonly<{ data: AdminDashboardSummary }>) {
     {
       label: "Awaiting payment",
       value: <PriceTag amount={data.stats.awaitingPaymentTotal} />,
-      note: `${statsNumber(data.stats.completedAwaitingPayment)} completed bookings`,
+      note: `${statsNumber(data.stats.completedAwaitingPayment)} completed ${data.stats.completedAwaitingPayment === 1 ? "booking" : "bookings"}`,
       icon: CreditCard,
     },
     {
@@ -646,7 +646,7 @@ function AdminOverview({ data }: Readonly<{ data: AdminDashboardSummary }>) {
     },
   ];
   return (
-    <>
+    <div className="space-y-6">
       <PageHeader
         description="Platform-wide activity, verified revenue, and operational status."
         title="Admin overview"
@@ -676,7 +676,7 @@ function AdminOverview({ data }: Readonly<{ data: AdminDashboardSummary }>) {
         role="admin"
         total={data.stats.awaitingPaymentTotal}
       />
-    </>
+    </div>
   );
 }
 

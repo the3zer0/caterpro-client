@@ -32,6 +32,7 @@ import {
 } from "@/lib/admin-types";
 import { ApiError, apiFetch } from "@/lib/api";
 import { cateringCategorySchema, type CateringCategory, type CateringPackage } from "@/lib/package-types";
+import { ManagerSelect } from "@/components/manager-select";
 import { PublicImage } from "@/components/public-image";
 import { parseApiEnvelope } from "@/lib/public-api";
 import { useApiResource } from "@/lib/use-api-resource";
@@ -112,7 +113,7 @@ export function AdminPackagesClient() {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
   const [availability, setAvailability] = useState("");
-  const [managerIdInput, setManagerIdInput] = useState("");
+  const [categoryId, setCategoryId] = useState("");
   const [managerId, setManagerId] = useState("");
   const [selected, setSelected] = useState<AdminPackage | null>(null);
   const [editing, setEditing] = useState<CateringPackage | null>(null);
@@ -127,6 +128,7 @@ export function AdminPackagesClient() {
   if (status) params.set("status", status);
   if (availability) params.set("availability", availability);
   if (managerId) params.set("managerId", managerId);
+  if (categoryId) params.set("categoryId", categoryId);
   const resource = useApiResource(`/api/admin/packages?${params}`, adminPackagePageSchema);
 
   useEffect(() => {
@@ -180,14 +182,12 @@ export function AdminPackagesClient() {
   }
 
   function applyFilters() {
-    if (managerIdInput.trim() && !/^[\da-f]{24}$/i.test(managerIdInput.trim())) return;
-    setManagerId(managerIdInput.trim());
     setQuery(queryInput.trim());
     setPage(1);
   }
 
   function clearFilters() {
-    setManagerIdInput("");
+    setCategoryId("");
     setManagerId("");
     setQueryInput("");
     setQuery("");
@@ -199,7 +199,7 @@ export function AdminPackagesClient() {
   return (
     <div className="space-y-7">
       <PageHeader description="Review all packages, edit public details, manage visibility, and preserve booking history." title="Packages" />
-      <section className="grid gap-3 rounded-card border border-border bg-card p-4 sm:grid-cols-2 xl:grid-cols-5" aria-label="Package filters">
+      <section className="grid gap-3 rounded-card border border-border bg-card p-4 sm:grid-cols-2 xl:grid-cols-4 [&_label]:min-w-0 [&_select]:w-full" aria-label="Package filters">
         <label className="grid gap-1.5 text-sm font-medium xl:col-span-2">Search packages
           <input className="h-11 rounded-control border border-input bg-background px-3 font-normal" onChange={(event) => setQueryInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") applyFilters(); }} placeholder="Name or description" value={queryInput} />
         </label>
@@ -213,13 +213,16 @@ export function AdminPackagesClient() {
             <option value="">All availability</option><option value="available">Available</option><option value="unavailable">Unavailable</option>
           </select>
         </label>
-        <label className="grid gap-1.5 text-sm font-medium">Manager ID
-          <input className="h-11 rounded-control border border-input bg-background px-3 font-normal" onChange={(event) => setManagerIdInput(event.target.value)} placeholder="24-character ID" value={managerIdInput} />
+        <label className="grid gap-1.5 text-sm font-medium">Category
+          <select className="h-11 rounded-control border border-input bg-background px-3 font-normal" onChange={(event) => { setCategoryId(event.target.value); setPage(1); }} value={categoryId}>
+            <option value="">All categories</option>
+            {categoryData.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+          </select>
         </label>
-        <div className="flex flex-wrap gap-2 sm:col-span-2 xl:col-span-5">
+        <ManagerSelect onChange={(value) => { setManagerId(value); setPage(1); }} value={managerId} />
+        <div className="flex flex-wrap gap-2 sm:col-span-2 xl:col-span-4">
           <Button onClick={applyFilters}>Apply filters</Button>
           <Button onClick={clearFilters} variant="outline">Clear filters</Button>
-          {managerIdInput.trim() && !/^[\da-f]{24}$/i.test(managerIdInput.trim()) ? <span className="self-center text-sm text-destructive">Manager ID must be 24 hexadecimal characters.</span> : null}
         </div>
       </section>
       {resource.loading && !resource.data ? <LoadingSkeletons variant="table" count={5} columns={6} /> : null}
@@ -232,21 +235,21 @@ export function AdminPackagesClient() {
           ) : (
             <>
               <div className="hidden overflow-x-auto rounded-card border border-border bg-card sm:block">
-                <table className="w-full min-w-[1000px] text-left text-sm">
+                <table className="w-full min-w-[900px] text-left text-sm">
                   <thead className="bg-muted"><tr>
-                    <th className="h-12 px-4" scope="col">Package</th><th className="h-12 px-4" scope="col">Manager</th>
-                    <th className="h-12 px-4" scope="col">Price</th><th className="h-12 px-4" scope="col">Publication</th>
-                    <th className="h-12 px-4" scope="col">Availability</th><th className="h-12 px-4 text-right" scope="col">Actions</th>
+                    <th className="h-12 px-3" scope="col">Package</th><th className="h-12 px-3" scope="col">Manager</th>
+                    <th className="h-12 px-3" scope="col">Price</th><th className="h-12 px-3" scope="col">Publication</th>
+                    <th className="h-12 px-3" scope="col">Availability</th><th className="h-12 px-3 text-right" scope="col">Actions</th>
                   </tr></thead>
                   <tbody className="divide-y divide-border">
                     {resource.data.items.map((item) => (
                       <tr key={item.id}>
-                        <td className="px-4 py-3"><span className="block font-medium">{item.name}</span><span className="text-xs text-muted-foreground">{item.menuItems.length} menu items</span></td>
-                        <td className="px-4 py-3"><span className="block">{item.manager?.name || "Unknown manager"}</span><span className="text-xs text-muted-foreground">{item.manager?.email}</span></td>
-                        <td className="px-4 py-3"><PriceTag amount={item.pricePerPerson} perPerson /></td>
-                        <td className="px-4 py-3"><StatusBadge status={item.status === "archived" ? "Archived" : item.status === "hidden" ? "Hidden" : "Published"} /></td>
-                        <td className="px-4 py-3"><StatusBadge status={item.availability === "available" ? "Available" : "Unavailable"} /></td>
-                        <td className="px-4 py-3"><PackageActions item={item} pending={pendingId === item.id} onView={() => setSelected(item)} onEdit={() => { const editable = packageForEditing(item); if (editable) { setEditing(editable); setCategoryAttempt((value) => value + 1); } }} onVisibility={() => void changeVisibility(item)} onDelete={() => setDeleting(item)} /></td>
+                        <td className="px-3 py-3"><span className="block font-medium">{item.name}</span><span className="text-xs text-muted-foreground">{item.menuItems.length} menu items</span></td>
+                        <td className="px-3 py-3"><span className="block">{item.manager?.name || "Unknown manager"}</span><span className="text-xs text-muted-foreground">{item.manager?.email}</span></td>
+                        <td className="px-3 py-3"><PriceTag amount={item.pricePerPerson} perPerson /></td>
+                        <td className="px-3 py-3"><StatusBadge status={item.status === "archived" ? "Archived" : item.status === "hidden" ? "Hidden" : "Published"} /></td>
+                        <td className="px-3 py-3"><StatusBadge status={item.availability === "available" ? "Available" : "Unavailable"} /></td>
+                        <td className="px-3 py-3"><PackageActions item={item} pending={pendingId === item.id} onView={() => setSelected(item)} onEdit={() => { const editable = packageForEditing(item); if (editable) { setEditing(editable); setCategoryAttempt((value) => value + 1); } }} onVisibility={() => void changeVisibility(item)} onDelete={() => setDeleting(item)} /></td>
                       </tr>
                     ))}
                   </tbody>
@@ -315,7 +318,7 @@ function PackageActions({
   onDelete: () => void;
 }>) {
   return (
-    <div className="flex flex-wrap justify-end gap-2">
+    <div className="flex flex-wrap sm:flex-nowrap justify-end gap-2">
       <Button aria-label={`View ${item.name} package`} onClick={onView} size="sm" variant="outline"><Eye aria-hidden="true" className="size-4" /></Button>
       {item.status !== "archived" ? (
         <>
